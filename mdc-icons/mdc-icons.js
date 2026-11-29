@@ -57,6 +57,7 @@ async function onPublicInternet(msTimeOut = 3000) {
 const setMdcIconsUsed = new Set();
 const setMdcIconsMustHave = new Set();
 const setMdcIconsAlways = new Set();
+let setMdcNeeded;
 // setMdcIconsUsed.add("edit_off"); // FIX-ME: Do I still need this?
 // addToUsed("edit_off"); // FIX-ME: Do I still need this?
 /**
@@ -166,13 +167,13 @@ async function checkWoff2icons(action) {
     const always = [...setMdcIconsAlways].sort().join(", ");
     const mustHave = [...setMdcIconsMustHave].sort().join(", ");
     const used = [...setMdcIconsUsed].sort().join(", ");
-    const setNeeded = new Set()
+    setMdcNeeded = new Set()
         // @ts-ignore - linter does not support ES2025 yet
         .union(setMdcIconsAlways)
         .union(setMdcIconsUsed)
         .union(setMdcIconsMustHave);
     // debugger;
-    const needed = [...setNeeded].sort().join(", ");
+    const needed = [...setMdcNeeded].sort().join(", ");
 
     const missing = [...setIconsMissing].sort().join(", ");
     const woff2 = [...setIconsInWoff2File].sort().join(", ");
@@ -227,7 +228,7 @@ async function checkWoff2icons(action) {
     const arrGoogleSymbolsLinks = linkedSheets.filter(elt => {
         if (!(elt instanceof HTMLLinkElement)) throw Error("not link");
         const u = new URL(elt.href);
-        const found = u.hostname == "fonts.googleapis.com"
+        const found = u.origin == "https://fonts.googleapis.com"
             && u.pathname == "/css2"
             ;
         return found;
@@ -257,8 +258,46 @@ async function checkWoff2icons(action) {
             ul.style.paddingLeft = "1.3rem";
             ul.style.marginTop = "0px";
             ul.style.fontStyle = "italic";
+
+            const uRef = "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=adb,clear";
+            const urlRef = new URL(uRef);
+            // debugger;
+
             arrGoogleSymbolsLinks.forEach(link => {
-                const li = mkElt("li", undefined, link.outerHTML);
+                const u = new URL(link.href);
+                const sp = u.searchParams;
+                const names = sp.get("icon_names");
+                const arr = names?.split(",");
+                const hasNames = arr?.length && arr.length > 0;
+                // debugger;
+                const li = mkElt("li", undefined, [
+                    link.outerHTML,
+                ]);
+                if (!hasNames) {
+                    const divNames = mkElt("div", { style: "font-weight:bold;" }, "(Has all needed icons)");
+                    divNames.style.color = "darkgreen";
+                    li.appendChild(divNames);
+                } else {
+                    const divNames = mkElt("div", undefined, [
+                        mkElt("span", { style: "font-style:italic; font-weight:bold;" }, "Has: "),
+                        arr.join(" ")
+                    ]);
+                    divNames.style.fontStyle = "normal";
+                    divNames.style.fontSize = "0.8rem";
+                    li.appendChild(divNames);
+                    // const setNames = new Set(arr);
+                    if ((setMdcNeeded instanceof Set)) {
+                        const a = [...setMdcNeeded].every(n => arr.includes(n));
+                        if (a) {
+                            divNames.style.color = "darkgreen";
+                            divNames.prepend(mkElt("div", { style: "font-weight:bold; font-size:1rem;" }, "(Includes all icons needed)"));
+                        } else {
+                            divNames.style.color = "red";
+                            divNames.prepend(mkElt("div", { style: "font-weight:bold; font-size:1rem;" }, "(Some icons missing)"));
+                        }
+                    }
+                    // debugger;
+                }
                 ul.appendChild(li);
             })
             divStylesheetStatus.appendChild(ul);
@@ -285,11 +324,21 @@ async function checkWoff2icons(action) {
     const detWoff2Instructions = mkElt("details", { class: "summary-marker-after" }, [
         mkElt("summary", undefined, "Help"),
         mkElt("p", undefined, `
-            Google font symbols can be downloaded directory from Google
-            or via a smaller .woff2 file.
+            Google font symbols can be downloaded directly from Google
+            or via a local, small .woff2 file.
             The latter is especially useful for a PWA that should work offline.
             `),
-        mkElt("dl", undefined, [
+        mkElt("p", undefined, `
+            When you download directly from Google there are two ways.
+            You can use a general link which is valid for all symbols/icons.
+            This is about 4MB.
+            `),
+        mkElt("p", undefined, `
+            Or you can specify in the link which symbols/icons you want.
+            This will be just a few kB.
+            It will be identical to the .woff2 file you can download here.
+            `),
+        mkElt("dl", { class: "basic-ui_dl" }, [
             mkElt("dt", undefined, "Used:"),
             mkElt("dd", undefined, "Collected when displaying your web page under localhost"),
             mkElt("dt", undefined, "Must have:"),
@@ -320,7 +369,7 @@ async function checkWoff2icons(action) {
         mkElt("div", undefined, [makeGroupLabel(`Must have (${setMdcIconsMustHave.size}): `), `${mustHave}`]),
         mkElt("div", undefined, [makeGroupLabel(`Used (${setMdcIconsUsed.size}): `), `${used}`]),
         mkElt("br"),
-        mkElt("div", undefined, [makeGroupLabel(`Needed (${setNeeded.size}): `), `${needed}`]),
+        mkElt("div", undefined, [makeGroupLabel(`Needed (${setMdcNeeded.size}): `), `${needed}`]),
         mkElt("br"),
         divWoff2,
         (!foundWoff2File) ?

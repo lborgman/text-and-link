@@ -799,3 +799,13 @@ details.summary-marker-after[open]>summary::after {
         transition: none;
     }
 }
+
+
+dl.basic-ui_dl {
+    dt {
+        font-weight: 600;
+    }
+    dd {
+        padding-left: 1rem;
+    }
+}
