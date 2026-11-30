@@ -813,20 +813,24 @@ export function createTabs({ tabs, initial = 0, onChange }) {
     let scrollLeft = 0;
     let hasMoved = false;
 
+    // nav.style.touchAction = "none";
     nav.addEventListener('pointerdown', (evt) => {
         navPointerdown(evt);
+        // When pointer up is outside of nav:
+        window.addEventListener("pointerup", navPointerup, { once: true });
     });
     nav.addEventListener('pointermove', (evt) => {
         navPointermove(evt);
     });
     nav.addEventListener('pointerup', () => {
-        navPoihnterup();
+        navPointerup();
     });
     nav.addEventListener('pointercancel', () => {
-        navPoihnterup();
+        navPointerup();
     });
 
-    function navPoihnterup() {
+    function navPointerup() {
+        // No problem with doing this twice!
         isDown = false;
         nav.classList.remove('dragging');
     }
