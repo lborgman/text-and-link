@@ -247,6 +247,7 @@ async function checkWoff2icons(action) {
 
     // debugger;
     const divStylesheetStatus = mkElt("div");
+    divStylesheetStatus.style.paddingBottom = "16px";
     switch (arrGoogleSymbolsLinks.length) {
         case 0:
             divStylesheetStatus.appendChild(mkElt("div", { style: "font-weight:bold;" }, "No google font link"));
@@ -264,6 +265,7 @@ async function checkWoff2icons(action) {
             // debugger;
 
             arrGoogleSymbolsLinks.forEach(link => {
+                console.log("%cGoogle font link", "color:red; font-size:18px;", link);
                 const u = new URL(link.href);
                 const sp = u.searchParams;
                 const names = sp.get("icon_names");
@@ -315,6 +317,7 @@ async function checkWoff2icons(action) {
             ul.style.marginTop = "0px";
             ul.style.fontStyle = "italic";
             arrMyWoff2Links.forEach(link => {
+                console.log("%cmy woff2 link", "color:red; font-size:18px;", link);
                 const li = mkElt("li", undefined, link.outerHTML);
                 ul.appendChild(li);
             })
@@ -352,7 +355,10 @@ async function checkWoff2icons(action) {
             a link to google symbol font (around 1MB)
             or a link to the woff2 file (a few kB).
             `),
-        mkElt("h6", undefined, "I see those in your web page:"),
+        mkElt("h6", undefined,[
+            "In your web page:",
+            mkElt("div", {style:"font-size:0.8rem; opacity:0.6;"}, `(${location.href})`)
+        ]),
         divStylesheetStatus,
     ]);
     detWoff2Instructions.style.backgroundColor = "color-mix(in oklab, white 85%, transparent)";

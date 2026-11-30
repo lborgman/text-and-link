@@ -724,8 +724,8 @@ export function createTabs({ tabs, initial = 0, onChange }) {
     const navContainer = document.createElement('div');
     navContainer.appendChild(nav);
     navContainer.classList.add("tabs-container");
+    navContainer.style.touchAction = "none";
     navContainer.addEventListener("keydown", evt => {
-        // if (evt.key === "ArrowLeft") { console.log("left"); }
         const isScrollKey = ["ArrowLeft", "ArrowRight"].includes(evt.key);
         if (isScrollKey) {
             console.log("included, isScrollKey", evt.key);
@@ -807,29 +807,42 @@ export function createTabs({ tabs, initial = 0, onChange }) {
 
     // const nav = document.getElementById('tabNav');
 
+    // /*
     let isDown = false;
     let startX = 0;
     let scrollLeft = 0;
     let hasMoved = false;
 
-    nav.addEventListener('mousedown', (e) => {
+    nav.addEventListener('pointerdown', (evt) => {
+        navPointerdown(evt);
+    });
+    nav.addEventListener('pointermove', (evt) => {
+        navPointermove(evt);
+    });
+    nav.addEventListener('pointerup', () => {
+        navPoihnterup();
+    });
+    nav.addEventListener('pointercancel', () => {
+        navPoihnterup();
+    });
+
+    function navPoihnterup() {
+        isDown = false;
+        nav.classList.remove('dragging');
+    }
+
+    function navPointerdown(evt) {
         isDown = true;
         hasMoved = false;
         nav.classList.add('dragging');
-        startX = e.pageX - nav.offsetLeft;
+        startX = evt.pageX - nav.offsetLeft;
         scrollLeft = navParent.scrollLeft;
-    });
-
-    window.addEventListener('mouseup', () => {
-        isDown = false;
-        nav.classList.remove('dragging');
-    });
-
-    nav.addEventListener('mousemove', (e) => {
+    }
+    function navPointermove(evt) {
         if (!isDown) return;
-        e.preventDefault();
+        evt.preventDefault();
 
-        const x = e.pageX - nav.offsetLeft;
+        const x = evt.pageX - nav.offsetLeft;
         const walk = x - startX;
 
         // Only count as a drag if moved more than 5px (allows normal clicking)
@@ -838,7 +851,6 @@ export function createTabs({ tabs, initial = 0, onChange }) {
         }
 
         navParent.scrollLeft = scrollLeft - walk;
-        // debugger;
 
         // const container = nav.parentElement; // .tabs-container
         const navWrapper2 = navWrapper;
@@ -847,10 +859,9 @@ export function createTabs({ tabs, initial = 0, onChange }) {
         }
 
         updateTabsLeftRight(nav);
-        // @ts-ignore
-        window.checklr = updateTabsLeftRight;
-
-    });
+        // ts-ignore
+        // window.checklr = updateTabsLeftRight;
+    }
 
     // Prevent tab click event from firing if the user was dragging
     nav.addEventListener('click', (e) => {

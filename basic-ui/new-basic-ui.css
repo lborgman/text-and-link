@@ -793,12 +793,53 @@ details.summary-marker-after[open]>summary::after {
 
 /* 3. Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
-
     details.summary-marker-after::details-content,
     details.summary-marker-after>summary::after {
         transition: none;
     }
 }
+
+
+
+details.summary-marker-after>summary:hover {
+    color: color-mix(in srgb, currentColor 80%, red 20%);
+    background-color: color-mix(in srgb, currentColor 12%, transparent);
+    outline: 3px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/*
+details.summary-marker-after {
+    position: relative;
+    overflow: hidden;
+}
+
+details.summary-marker-after::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-image:
+        radial-gradient(circle, currentColor 1%, transparent 1%);
+    background-position: center;
+    background-size: 0%;
+
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        background-size .3s,
+        opacity .2s;
+}
+
+details.summary-marker-after:hover::before,
+details.summary-marker-after:focus-within::before {
+    background-size: 22500%;
+    opacity: .1;
+}
+*/
+
+
+
+
 
 
 dl.basic-ui_dl {
