@@ -711,10 +711,18 @@ div.NOtabs-wrapper {
 }
 
 
+
+div.tabs-wrapper button.nav-right,
+div.tabs-wrapper button.nav-left {
+    display: none;
+}
+
 div.tabs-wrapper.show-right button.nav-right,
 div.tabs-wrapper.show-left button.nav-left {
-    outline: 5px dotted blue !important;
+    /* outline: 5px dotted green !important; */
+    display: flex;
 }
+
 /*
 div.tabs-wrapper.show-left::before {
     opacity: 1;
