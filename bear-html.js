@@ -740,7 +740,62 @@ export function createTabs({ tabs, initial = 0, onChange }) {
     );
     tabsWrapper.setAttribute('is', 'bear-slider'); // only if you want CSS like input[is="bear-slider"] to match
 
+    const btnMoveLeft = createButton({
+        size: "small",
+        shape: "square",
+        icon: mkElt("i", undefined, "arrow_left"),
+        title: "Move left"
+    });
+    btnMoveLeft.classList.add("nav-left-right");
+    btnMoveLeft.classList.add("nav-left");
+    btnMoveLeft.style.left = "0";
+    btnMoveLeft.addEventListener("click", evt => {
+        evt.stopPropagation();
+        if (navParent == null) { throw Error("navParent == null"); }
+        // navParent.scrollLeft = 0;
+        navParent.scrollTo({
+            left: 0,
+            behavior: "smooth"
+        });
+        setTimeout(() => { updateTabsLeftRight(nav); }, 1000);
+    });
+
+    const btnMoveRight = createButton({
+        size: "small",
+        shape: "square",
+        icon: mkElt("i", undefined, "arrow_right"),
+        title: "Move left"
+    });
+    btnMoveRight.classList.add("nav-left-right");
+    btnMoveRight.classList.add("nav-right");
+    btnMoveRight.style.right = "0";
+    btnMoveRight.addEventListener("click", evt => {
+        evt.stopPropagation();
+        if (navParent == null) { throw Error("navParent == null"); }
+        const rightEdge = nav.scrollWidth - navParent.scrollLeft - 1;
+        // const showRight = rightEdge > navWrapper.clientWidth;
+        const showRight = rightEdge > navParent.parentElement.clientWidth;
+        const over = rightEdge - navParent.parentElement.clientWidth;
+        if (!showRight) {
+            debugger;
+        }
+        // debugger;
+
+        const newScrollLeft = navParent.scrollLeft + over + 1;
+        // navParent.scrollLeft = newScrollLeft;
+        navParent.scrollTo({
+            left: newScrollLeft,
+            behavior: "smooth"
+        });
+        setTimeout(() => { updateTabsLeftRight(nav); }, 1000);
+    });
+
+    console.log("btnMoveLeft", btnMoveLeft)
+
     tabsWrapper.appendChild(navContainer);
+    tabsWrapper.appendChild(btnMoveLeft);
+    tabsWrapper.appendChild(btnMoveRight);
+
     tabsWrapper.classList.add("tabs-wrapper");
 
     const navParent = nav.parentElement;
@@ -1002,8 +1057,11 @@ export function createButton({
         }
         button.append(imgEl);
     } else if (icon) {
-        if (!(icon instanceof HTMLSpanElement)) {
-            const msg = `icon is not an <span>-element`;
+        const canBeIcon = (icon instanceof HTMLElement)
+            &&
+            ["I", "SPAN"].includes(icon.tagName)
+        if (!canBeIcon) {
+            const msg = `icon is not an <i>/<span>-element`;
             console.error(msg, icon);
             debugger;
             throw Error(msg);

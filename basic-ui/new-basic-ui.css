@@ -652,6 +652,27 @@ div.tabs-container::-webkit-scrollbar {
     display: none;
 }
 
+div.tabs-wrapper button.nav-left-right {
+    position: absolute;
+    top: 0px;
+    height: 100%;
+    color: red;
+    /* background-color: var(--primary); */
+    background-color: color-mix(in srgb, var(--primary) 50%, transparent 50%);
+    /* opacity: 0.5; */
+    outline: 2px dotted blue !important;
+
+    span,
+    i {
+        font-size: 48px;
+        height: 48px;
+        width: 48px;
+    }
+}
+
+/* div.tabs-wrapper button.nav-left-right:hover { opacity: 1; } */
+
+/*
 div.tabs-wrapper::before,
 div.tabs-wrapper::after {
     content: "";
@@ -664,7 +685,6 @@ div.tabs-wrapper::after {
     align-items: center;
     padding: 0 4px;
     color: var(--primary, currentColor);
-    /* background-color: #0006 !important; */
     backdrop-filter: blur(2px);
     opacity: 0;
     transition: opacity 2s;
@@ -680,6 +700,22 @@ div.tabs-wrapper::after {
     content: "▶";
 }
 
+div.tabs-wrapper:hover::after,
+div.tabs-wrapper:hover::before {
+    color: red;
+}
+*/
+
+div.NOtabs-wrapper {
+    pointer-events: none;
+}
+
+
+div.tabs-wrapper.show-right button.nav-right,
+div.tabs-wrapper.show-left button.nav-left {
+    outline: 5px dotted blue !important;
+}
+/*
 div.tabs-wrapper.show-left::before {
     opacity: 1;
 }
@@ -687,6 +723,7 @@ div.tabs-wrapper.show-left::before {
 div.tabs-wrapper.show-right::after {
     opacity: 1;
 }
+*/
 
 div.tabs-panels>div {
     padding-top: 1rem;
@@ -793,6 +830,7 @@ details.summary-marker-after[open]>summary::after {
 
 /* 3. Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
+
     details.summary-marker-after::details-content,
     details.summary-marker-after>summary::after {
         transition: none;
@@ -846,6 +884,7 @@ dl.basic-ui_dl {
     dt {
         font-weight: 600;
     }
+
     dd {
         padding-left: 1rem;
     }
