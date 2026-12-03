@@ -1110,25 +1110,31 @@ let mdcIconsClass = "";
 // initBasicUImdcIconStyle("Outlined", ["home"]);
 
 /**
- * @param {IconStyle} iconStyle
+ * param {IconStyle} iconStyle
  * @param {string[]} [mustHaveIcons]
  */
-function initBasicUImdcIconStyle(iconStyle, mustHaveIcons = []) {
+// function initBasicUImdcIconStyle(iconStyle, mustHaveIcons = []) {
+function initBasicUImdcIconStyle(mustHaveIcons = []) {
+    /*
     if (-1 == basicUImdcIconStyles.indexOf(iconStyle)) {
         const msg = `Unknown iconStyle=="${iconStyle}"`;
         console.error(msg);
         debugger;
         throw Error(msg);
     }
-    modMdcIcons?.initMdcIcons(iconStyle, mustHaveIcons);
-    mdcIconsClass = `material-symbols-${iconStyle.toLowerCase()}`;
+    */
+    // modMdcIcons?.initMdcIcons(iconStyle, mustHaveIcons);
+    modMdcIcons?.initMdcIcons(mustHaveIcons);
+    // mdcIconsClass = `material-symbols-${iconStyle.toLowerCase()}`;
 }
 /**
- * @param {IconStyle} iconStyle
+ * param {IconStyle} iconStyle
  * @param {string[]} [mustHaveIcons]
  */
-export function initMdcIcons(iconStyle, mustHaveIcons) {
-    initBasicUImdcIconStyle(iconStyle, mustHaveIcons);
+// export function initMdcIcons(iconStyle, mustHaveIcons) {
+export function initMdcIcons(mustHaveIcons) {
+    // initBasicUImdcIconStyle(iconStyle, mustHaveIcons);
+    initBasicUImdcIconStyle(mustHaveIcons);
 }
 
 /**
@@ -1145,6 +1151,8 @@ export function getMdcIconClass() { return mdcIconsClass; }
  * @category Visual elements
  */
 export function mkMdcIcon(iconName) {
+    if (!modMdcIcons) throw Error("!modMdcIcons");
+    return modMdcIcons.mkMdcIcon(iconName);
     console.log("mkMdcIcon:", iconName, mdcIconsClass);
     if (mdcIconsClass == "") { throw Error("mdcIconsClass is not set, call initMdcIcons"); }
     modMdcIcons?.addToUsedIcons(iconName);

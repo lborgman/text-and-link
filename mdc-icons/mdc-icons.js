@@ -18,8 +18,15 @@ if (!isLocalHost) {
 const mdcIconStyles = /** @type {const} */ (["Outlined", "Rounded", "Sharp"]);
 /** @typedef {(typeof mdcIconStyles)[number]} IconStyle */
 /** @type {IconStyle} */ let mdcIconStyle = "Outlined";
-/** @param {string} iconStyle */
-const isIconSTyle = (iconStyle) => mdcIconStyles.some(style => style === iconStyle);
+
+/**
+ * @param {unknown} iconStyle
+ * @returns {iconStyle is IconStyle}
+ */
+function isIconStyle(iconStyle) {
+    return typeof iconStyle == "string"
+        && mdcIconStyles.includes(/** @type {IconStyle} */(iconStyle));
+}
 
 let mdcIconsClass = "";
 
@@ -57,17 +64,31 @@ async function onPublicInternet(msTimeOut = 3000) {
 const setMdcIconsUsed = new Set();
 const setMdcIconsMustHave = new Set();
 const setMdcIconsAlways = new Set();
-let setMdcNeeded;
+let setMdcNeeded = new Set();
 // setMdcIconsUsed.add("edit_off"); // FIX-ME: Do I still need this?
 // addToUsed("edit_off"); // FIX-ME: Do I still need this?
 /**
  * @param {string} iconName 
  * @throws {Error}
  */
-export async function addToUsedIcons(iconName) {
-    const knowsIt = await knownIconName(iconName);
+async function addToUsedIcons(iconName) {
+    if (setMdcIconsUsed.has(iconName)) { return; }
+    const knowsIt = await isKnownIconName(iconName);
     if (!knowsIt) { throw Error(`There is no icon named "${iconName}"`) }
     setMdcIconsUsed.add(iconName);
+}
+
+/**
+ * @param {string} iconName
+ * @return {HTMLSpanElement}
+ * @throws {Error}
+ */
+export function mkMdcIcon(iconName) {
+    addToUsedIcons(iconName);
+    // if (mdcIconsClass.length == 0) { throw Error("mdcIconsClass is not set"); }
+    // beer.css uses <i>
+    const eltIcon = mkElt("i", undefined, iconName);
+    return eltIcon;
 }
 
 const setIconsInMyWoff2File = new Set();
@@ -76,16 +97,17 @@ const setIconsInMyWoff2File = new Set();
 const mdcIconRegex = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 
 /**
- * @param {IconStyle} iconStyle
+ * param {IconStyle} iconStyle
  * @param {string[]} [mustHaveIcons]
  * @throws {Error}
  */
-export async function initMdcIcons(iconStyle, mustHaveIcons = []) {
+// export async function initMdcIcons(iconStyle, mustHaveIcons = []) {
+export async function initMdcIcons(mustHaveIcons = []) {
     const isIconNameArray = (/** @type {any} */ val) =>
         Array.isArray(val) && val.every((item) =>
             typeof item === 'string' && mdcIconRegex.test(item));
     if (!isIconNameArray(mustHaveIcons)) { throw Error(`mustHaveIcons must be array of icon names`) };
-    if (!isIconSTyle(iconStyle)) throw Error(`Not iconStyle: "${iconStyle}"`);
+    // if (!isIconStyle(iconStyle)) throw Error(`Not iconStyle: "${iconStyle}"`);
 
     // debugger;
     mustHaveIcons.forEach(icon => {
@@ -94,7 +116,7 @@ export async function initMdcIcons(iconStyle, mustHaveIcons = []) {
     });
 
     let strNetworkErr = "";
-    mdcIconStyle = iconStyle;
+    // mdcIconStyle = iconStyle;
     const onInternet = await onPublicInternet();
     if (!onInternet) {
         strNetworkErr = "off Internet";
@@ -119,9 +141,7 @@ export async function initMdcIcons(iconStyle, mustHaveIcons = []) {
     }
 }
 
-// debugger;
 const myDir = new URL('./', import.meta.url).href;
-
 // FIX-ME: What format do I need here:
 const urlMyWoff2File = `${myDir}woff2/my-symbols.woff2`;
 
@@ -220,35 +240,15 @@ async function checkWoff2icons(action) {
         divWoff2.appendChild(mkElt("div", undefined, [makeGroupLabel(`WOFF2 file (${setIconsInWoff2File.size}): `), `${woff2}`]));
     } else {
         divWoff2.appendChild(mkElt("div", { style: "font-style:italic;" },
-            "Did not find the WOFF2 file."));
+            "Did not find any WOFF2 file."));
     }
-    const linkedSheets = [...document.querySelectorAll("link[rel=stylesheet]")];
-    console.log("linkedSheets:", linkedSheets);
+    const objSheets = getMdcIconSheetLinks();
     // debugger;
-    const arrGoogleSymbolsLinks = linkedSheets.filter(elt => {
-        if (!(elt instanceof HTMLLinkElement)) throw Error("not link");
-        const u = new URL(elt.href);
-        const found = u.origin == "https://fonts.googleapis.com"
-            && u.pathname == "/css2"
-            ;
-        return found;
-    });
-    console.log("arrGoogleSymbols:", arrGoogleSymbolsLinks);
-    const arrMyWoff2Links = linkedSheets.filter(elt => {
-        if (!(elt instanceof HTMLLinkElement)) throw Error("not link");
-        const u = new URL(elt.href);
-        // debugger;
-        const found =
-            u.pathname.endsWith("/my-symbols.woff2");
-        ;
-        return found;
-    });
-    console.log("arrMyWoff2Links:", arrMyWoff2Links);
 
     // debugger;
     const divStylesheetStatus = mkElt("div");
     divStylesheetStatus.style.paddingBottom = "16px";
-    switch (arrGoogleSymbolsLinks.length) {
+    switch (objSheets.arrGoogleSymbolsLinks.length) {
         case 0:
             divStylesheetStatus.appendChild(mkElt("div", { style: "font-weight:bold;" }, "No google font link"));
             break;
@@ -264,7 +264,8 @@ async function checkWoff2icons(action) {
             const urlRef = new URL(uRef);
             // debugger;
 
-            arrGoogleSymbolsLinks.forEach(link => {
+            objSheets.arrGoogleSymbolsLinks.forEach(link => {
+                if (!(link instanceof HTMLLinkElement)) throw Error("Not HTMLLinkElement");
                 console.log("%cGoogle font link", "color:red; font-size:18px;", link);
                 const u = new URL(link.href);
                 const sp = u.searchParams;
@@ -305,7 +306,7 @@ async function checkWoff2icons(action) {
             divStylesheetStatus.appendChild(ul);
 
     }
-    switch (arrMyWoff2Links.length) {
+    switch (objSheets.arrMyWoff2Links.length) {
         case 0:
             divStylesheetStatus.appendChild(mkElt("div", { style: "font-weight:bold;" }, "No woff2 link"));
             break;
@@ -316,7 +317,7 @@ async function checkWoff2icons(action) {
             ul.style.paddingLeft = "1.3rem";
             ul.style.marginTop = "0px";
             ul.style.fontStyle = "italic";
-            arrMyWoff2Links.forEach(link => {
+            objSheets.arrMyWoff2Links.forEach(link => {
                 console.log("%cmy woff2 link", "color:red; font-size:18px;", link);
                 const li = mkElt("li", undefined, link.outerHTML);
                 ul.appendChild(li);
@@ -355,9 +356,9 @@ async function checkWoff2icons(action) {
             a link to google symbol font (around 1MB)
             or a link to the woff2 file (a few kB).
             `),
-        mkElt("h6", undefined,[
+        mkElt("h6", undefined, [
             "In your web page:",
-            mkElt("div", {style:"font-size:0.8rem; opacity:0.6;"}, `(${location.href})`)
+            mkElt("div", { style: "font-size:0.8rem; opacity:0.6;" }, `(${location.href})`)
         ]),
         divStylesheetStatus,
     ]);
@@ -400,7 +401,9 @@ async function checkWoff2icons(action) {
  */
 async function getMdcSymbolsInWoff2File(woffUrl) {
     const modWoffCodepoints = await import("./woff-codepoints.js");
-    const codepoints = await modWoffCodepoints.getCodepoints(woffUrl);
+    // debugger;
+    const objWoff2Info = await modWoffCodepoints.getWoff2Info(woffUrl);
+    const codepoints = objWoff2Info.codepoints;
     if (codepoints.length == 0) return;
 
     const modWoff2MdcSymbols = await import("./woff2-mdc-symbols.js");
@@ -544,6 +547,7 @@ async function mkWOFF2downloadLink() {
  */
 async function getIconsInMyWoffFile() {
     const woffIconsList = await getMdcSymbolsInWoff2File(urlMyWoff2File);
+    // debugger;
     const hasWoffIcons = woffIconsList != undefined;
 
     // return new Set(hasWoffIcons ? woffIconsList.split(",") : undefined);
@@ -563,7 +567,7 @@ async function getIconsInMyWoffFile() {
 /** @typedef {Record<string, string>} CodePoints */
 
 /** @returns {Promise<CodePoints>} */
-async function getCodepoints() {
+async function getCodepointsRecords() {
     const response = await fetch('https://cdn.jsdelivr.net/npm/material-icons@latest/iconfont/codepoints.json');
     // console.log("after fetch");
     const codepoints = await response.json();
@@ -573,15 +577,15 @@ async function getCodepoints() {
 }
 
 /** @type {CodePoints} */
-const codepoints = await getCodepoints();
-const knowsHome = await knownIconName("home");
+const codepoints = await getCodepointsRecords();
+const knowsHome = await isKnownIconName("home");
 console.log("knowsHome:", knowsHome);
 
 /**
  * @param {string} iconName
  * @returns {Promise<boolean>}
  */
-async function knownIconName(iconName) {
+async function isKnownIconName(iconName) {
     // const response = await fetch('https://cdn.jsdelivr.net/npm/material-icons@latest/iconfont/codepoints.json');
     // console.log("after fetch");
     // const codepoints = await response.json();
@@ -593,3 +597,129 @@ async function knownIconName(iconName) {
 // addToUsedIcons("expand_more"); // Used in CSS for <details>/<summary>
 setMdcIconsAlways.add("edit_off"); // FIX-ME: Do I still need this?
 setMdcIconsAlways.add("expand_more"); // Used in CSS for <details>/<summary>
+
+function getMdcIconSheetLinks() {
+    const linkedSheets = [...document.querySelectorAll("link[rel=stylesheet]")];
+    console.log("linkedSheets:", linkedSheets);
+    // debugger;
+    const arrGoogleSymbolsLinks = linkedSheets.filter(elt => {
+        if (!(elt instanceof HTMLLinkElement)) throw Error("elt is not HTMLLinkElement");
+        return isGoogleSymbolsLink(elt);
+    });
+    console.log("arrGoogleSymbols:", arrGoogleSymbolsLinks);
+    const arrMyWoff2Links = linkedSheets.filter(elt => {
+        if (!(elt instanceof HTMLLinkElement)) throw Error("elt not HTMLLinkElement");
+        return isWoff2Link(elt);
+    });
+    console.log("arrMyWoff2Links:", arrMyWoff2Links);
+    const objSheets = {
+        arrGoogleSymbolsLinks,
+        arrMyWoff2Links
+    };
+    Object.freeze(objSheets);
+    return objSheets;
+}
+/**
+ * @param {HTMLLinkElement} eltLink
+ * @returns {false|IconStyle}
+ */
+function isGoogleSymbolsLink(eltLink) {
+    if (!(eltLink instanceof HTMLLinkElement)) throw Error("not link");
+    const u = new URL(eltLink.href);
+    const sp = u.searchParams;
+    const family = sp.get("family");
+    const familyName = family?.split(":")[0];
+
+    const isSymbolFont =
+        u.origin === "https://fonts.googleapis.com" &&
+        u.pathname === "/css2" &&
+        Boolean(familyName?.startsWith("Material Symbols "));
+
+    if (!isSymbolFont || !familyName) return false;
+
+    const symbolStyle = familyName?.slice(17)
+    if (!isIconStyle(symbolStyle)) {
+        const msg = `Not a Material Symbol style: "${symbolStyle}"`;
+        console.error(msg);
+        debugger;
+        throw Error(msg);
+    }
+    return symbolStyle;
+}
+
+/**
+ * @param {HTMLLinkElement} eltLink
+ * @returns {boolean}
+ */
+function isWoff2Link(eltLink) {
+    if (!(eltLink instanceof HTMLLinkElement)) throw Error("not HTMLLinkElement");
+    const u = new URL(eltLink.href);
+    const found = u.pathname.endsWith(".woff2");
+    return found;
+}
+
+/*
+This is not how it is done...
+function setIconStyleFromSheets() {
+    const linkedSheets = document.querySelectorAll("link[rel=stylesheet]");
+    let first, firstSymbolStyle, n = 0;
+    for (const elt of linkedSheets) {
+        if (!(elt instanceof HTMLLinkElement)) throw Error("Not HTMLLinkElement");
+        const symbolStyle = isGoogleSymbolsLink(elt) || isWoff2Link(elt);
+        if (symbolStyle) {
+            console.log("LINKED SHEET", symbolStyle, elt);
+            first = first || elt;
+            firstSymbolStyle = firstSymbolStyle || symbolStyle;
+            n++;
+        }
+    }
+    console.log(n, "first", firstSymbolStyle, first);
+    mdcIconsClass = "Outlined"; // FIX-ME;
+}
+setIconStyleFromSheets();
+*/
+
+// checkFontIcon();
+function checkFontIcon() {
+    const fontIcon = getComputedStyle(document.documentElement)
+        .getPropertyValue('--font-icon')
+        .trim()
+        .replace(/^["']|["']$/g, '');
+    const fontIconGood = "Material Symbols Subset";
+    if (fontIcon == fontIconGood) {
+        console.log("%c:root --font-icon is ok: ", "color: green; background:black; padding:2px;", fontIcon);
+        return;
+    }
+    const msg = `:root --font-icon:"${fontIcon}", should be "${fontIconGood}"`;
+    console.error(msg);
+    debugger;
+    throw Error(msg);
+}
+
+
+
+// const subsetUrl = "../mdc-icons/woff2/my-symbols.woff2";
+const subsetUrl = urlMyWoff2File;
+const font = new FontFace("My Custom Symbols", `url(${subsetUrl})`, {
+  style: "normal",
+  weight: "400",
+  display: "block"
+});
+
+try {
+  const loadedFont = await font.load();
+  document.fonts.add(loadedFont);
+  document.documentElement.style.setProperty(
+    "--font-icon",
+    '"My Custom Symbols", "Material Symbols Outlined"'
+  );
+} catch (err) {
+  console.warn("Subset font failed to load, falling back to CDN:", err);
+  document.documentElement.style.setProperty(
+    "--font-icon",
+    '"Material Symbols Outlined"'
+  );
+} finally {
+  // Reveal icons whether the subset succeeded or fell back to CDN
+  document.documentElement.classList.add("icons-ready");
+}

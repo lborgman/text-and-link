@@ -514,6 +514,7 @@ async function doTheTestsInternal(dv) {
             "print",
             "remove",
             "search",
+            "settings",
             "share",
             "sort",
             "star",

@@ -772,6 +772,7 @@ export function createTabs({ tabs, initial = 0, onChange }) {
     btnMoveRight.addEventListener("click", evt => {
         evt.stopPropagation();
         if (navParent == null) { throw Error("navParent == null"); }
+        if (navParent.parentElement == null) { throw Error("navParent.parentElement == null"); }
         const rightEdge = nav.scrollWidth - navParent.scrollLeft - 1;
         // const showRight = rightEdge > navWrapper.clientWidth;
         const showRight = rightEdge > navParent.parentElement.clientWidth;
@@ -890,13 +891,16 @@ export function createTabs({ tabs, initial = 0, onChange }) {
         nav.classList.remove('dragging');
     }
 
+    /** @param {PointerEvent} evt */
     function navPointerdown(evt) {
         isDown = true;
         hasMoved = false;
         nav.classList.add('dragging');
         startX = evt.pageX - nav.offsetLeft;
+        if (navParent == null) throw Error("navParent == null");
         scrollLeft = navParent.scrollLeft;
     }
+    /** @param {PointerEvent} evt */
     function navPointermove(evt) {
         if (!isDown) return;
         evt.preventDefault();
@@ -909,11 +913,13 @@ export function createTabs({ tabs, initial = 0, onChange }) {
             hasMoved = true;
         }
 
+        if (navParent == null) throw Error("navParent == null");
         navParent.scrollLeft = scrollLeft - walk;
 
         // const container = nav.parentElement; // .tabs-container
-        const navWrapper2 = navWrapper;
-        if (!navWrapper2.classList.contains("tabs-wrapper")) {
+        if (navWrapper == null) throw Error("navWrapper == null");
+        // const navWrapper2 = navWrapper;
+        if (!navWrapper.classList.contains("tabs-wrapper")) {
             debugger;
         }
 
