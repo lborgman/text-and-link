@@ -15,6 +15,8 @@ if (!isLocalHost) {
     throw Error(msg);
 }
 
+const myWoff2FileIconFontFamily = "mdc-icons.js MDC Symbols"; // FIX-ME:
+
 const mdcIconStyles = /** @type {const} */ (["Outlined", "Rounded", "Sharp"]);
 /** @typedef {(typeof mdcIconStyles)[number]} IconStyle */
 /** @type {IconStyle} */ let mdcIconStyle = "Outlined";
@@ -64,7 +66,7 @@ async function onPublicInternet(msTimeOut = 3000) {
 const setMdcIconsUsed = new Set();
 const setMdcIconsMustHave = new Set();
 const setMdcIconsAlways = new Set();
-let setMdcNeeded = new Set();
+// let setMdcNeeded = new Set();
 // setMdcIconsUsed.add("edit_off"); // FIX-ME: Do I still need this?
 // addToUsed("edit_off"); // FIX-ME: Do I still need this?
 /**
@@ -147,9 +149,13 @@ const urlMyWoff2File = `${myDir}woff2/my-symbols.woff2`;
 
 
 
-function getOurMdcIconsList() {
-    if (setMdcIconsUsed.has("")) debugger;
-    return [...setMdcIconsUsed].sort().join(",");
+function getMdcIconsListForWoff2File() {
+    // if (setMdcIconsUsed.has("")) debugger;
+    // if (setMdcNeeded.has("")) debugger;
+    // return [...setMdcIconsUsed].sort().join(",");
+    const set = getSetNeededIcons();
+    // debugger;
+    return [...set].sort().join(",");
 }
 
 /**
@@ -168,7 +174,9 @@ async function checkWoff2icons(action) {
     setIconsInWoff2File.add("favorite"); // FIX-ME: mapping codepoints problem
 
     const setIconsMissing = new Set();
-    setMdcIconsUsed.forEach(sym => {
+    const setNeeded = getSetNeededIcons();
+    // debugger;
+    setNeeded.forEach(sym => {
         if (!setIconsInWoff2File.has(sym)) { setIconsMissing.add(sym); }
     });
 
@@ -187,13 +195,15 @@ async function checkWoff2icons(action) {
     const always = [...setMdcIconsAlways].sort().join(", ");
     const mustHave = [...setMdcIconsMustHave].sort().join(", ");
     const used = [...setMdcIconsUsed].sort().join(", ");
+    /*
     setMdcNeeded = new Set()
         // @ts-ignore - linter does not support ES2025 yet
         .union(setMdcIconsAlways)
         .union(setMdcIconsUsed)
         .union(setMdcIconsMustHave);
+    */
     // debugger;
-    const needed = [...setMdcNeeded].sort().join(", ");
+    const needed = [...getSetNeededIcons()].sort().join(", ");
 
     const missing = [...setIconsMissing].sort().join(", ");
     const woff2 = [...setIconsInWoff2File].sort().join(", ");
@@ -289,6 +299,8 @@ async function checkWoff2icons(action) {
                     divNames.style.fontSize = "0.8rem";
                     li.appendChild(divNames);
                     // const setNames = new Set(arr);
+                    // if ((setMdcNeeded instanceof Set)) {
+                    const setMdcNeeded = getSetNeededIcons();
                     if ((setMdcNeeded instanceof Set)) {
                         const a = [...setMdcNeeded].every(n => arr.includes(n));
                         if (a) {
@@ -368,6 +380,7 @@ async function checkWoff2icons(action) {
     detWoff2Instructions.style.padding = "4px 16px";
     detWoff2Instructions.style.margin = "16px 0";
 
+    const setMdcNeeded = getSetNeededIcons();
     const bdy = mkElt("div", undefined, [
         mkElt("h2", { style: "font-weight:bold; font-size:1.25rem;" }, "Using a Woff2 file"),
         detWoff2Instructions,
@@ -381,7 +394,7 @@ async function checkWoff2icons(action) {
         divWoff2,
         (!foundWoff2File) ?
             "" :
-            mkElt("div", undefined, [makeGroupLabel(`Missing (${setIconsMissing.size}): `), `${missing}`]),
+            mkElt("div", undefined, [makeGroupLabel(`Missing in current Woff2 file (${setIconsMissing.size}): `), `${missing}`]),
         eltDownload,
     ]);
     // showDialog(bdy);
@@ -512,13 +525,14 @@ function saveStoredIconsUsed() {
 
 
 async function mkWOFF2downloadLink() {
-    const ourIcons = getOurMdcIconsList();
     if (0 == mdcIconStyle.length) {
         const msg = "Icon style has not been set (call initMdcIcons)";
         console.error(msg);
         debugger;
         throw Error(msg);
     }
+    const ourIcons = getMdcIconsListForWoff2File();
+    // debugger;
     const linkWOFF2css = `https://fonts.googleapis.com/css2?family=Material+Symbols+${mdcIconStyle}:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=${ourIcons}`;
     console.log(linkWOFF2css.slice(8));
     let cssResponse;
@@ -585,7 +599,7 @@ console.log("knowsHome:", knowsHome);
  * @param {string} iconName
  * @returns {Promise<boolean>}
  */
-async function isKnownIconName(iconName) {
+export async function isKnownIconName(iconName) {
     // const response = await fetch('https://cdn.jsdelivr.net/npm/material-icons@latest/iconfont/codepoints.json');
     // console.log("after fetch");
     // const codepoints = await response.json();
@@ -593,10 +607,55 @@ async function isKnownIconName(iconName) {
     // return Object.prototype.hasOwnProperty.call(codepoints, iconName);
     return codepoints[iconName] != undefined
 }
-// addToUsedIcons("edit_off"); // FIX-ME: Do I still need this?
-// addToUsedIcons("expand_more"); // Used in CSS for <details>/<summary>
-setMdcIconsAlways.add("edit_off"); // FIX-ME: Do I still need this?
-setMdcIconsAlways.add("expand_more"); // Used in CSS for <details>/<summary>
+
+/**
+ * @param {string} iconName 
+ * @throws {Error}
+ */
+const addToAways = async (iconName) => {
+    if (!await isKnownIconName(iconName)) {
+        throw Error(`Unknown iconName in always: "${iconName}"`);
+    }
+    setMdcIconsAlways.add(iconName);
+}
+await Promise.all([
+    addToAways("add"), // beer.css
+    addToAways("cancel"), // beer.css
+    addToAways("check"), // beer.css
+    addToAways("check_box"), // beer.css
+    addToAways("check_box_outline_blank"), // beer.css
+    addToAways("content_copy"), // beer.css
+    addToAways("close"), // beer.css
+    addToAways("delete"), // beer.css
+    addToAways("download"), // beer.css
+    addToAways("upload"), // beer.css
+    addToAways("edit"), // FIX-ME: Do I still need this?
+    addToAways("edit_off"), // FIX-ME: Do I still need this?
+    addToAways("error"), // FIX-ME: Do I still need this?
+    addToAways("expand_more"), // Used in CSS for <details>/<summary>
+    addToAways("favorite"), // Used in CSS for <details>/<summary>
+    addToAways("help"), // Used in CSS for <details>/<summary>
+    addToAways("indeterminate_check_box"), // beer.css
+    addToAways("info"), // beer.css
+    addToAways("menu"), // beer.css
+    addToAways("radio_button_checked"), // beer.css
+    addToAways("radio_button_unchecked"), // beer.css
+    addToAways("radio_button_unchecked"), // beer.css
+    addToAways("search"), // beer.css
+    addToAways("settings"), // beer.css
+    addToAways("share"), // beer.css
+    addToAways("sync"), // beer.css
+    addToAways("warning"), // beer.css
+]);
+// debugger;
+setMdcIconsAlways.forEach(iconName => {
+    if (!isKnownIconName(iconName)) {
+        throw Error(`Unknown icon name: "${iconName}"`);
+        debugger;
+    } else {
+        // console.log("Known icon name:", iconName);
+    }
+})
 
 function getMdcIconSheetLinks() {
     const linkedSheets = [...document.querySelectorAll("link[rel=stylesheet]")];
@@ -699,27 +758,107 @@ function checkFontIcon() {
 
 
 // const subsetUrl = "../mdc-icons/woff2/my-symbols.woff2";
-const subsetUrl = urlMyWoff2File;
-const font = new FontFace("My Custom Symbols", `url(${subsetUrl})`, {
-  style: "normal",
-  weight: "400",
-  display: "block"
+// const subsetUrl = urlMyWoff2File;
+if (confirm("set my font-face")) {
+    setFontIconFamily(urlMyWoff2File);
+}
+
+export function getMyWoff2FileFontFamily() {
+    return myWoff2FileIconFontFamily;
+}
+
+/**
+ * @param {string} subsetUrl
+ */
+async function setFontIconFamily(subsetUrl) {
+
+    const font = new FontFace(myWoff2FileIconFontFamily, `url(${subsetUrl})`, {
+        style: "normal",
+        weight: "400",
+        display: "block"
+    });
+
+    try {
+        const loadedFont = await font.load();
+        document.fonts.add(loadedFont);
+        setFontIconCSSvar(`"${myWoff2FileIconFontFamily}", "Material Symbols Outlined"`);
+    } catch (err) {
+        console.warn("Subset font failed to load, falling back to CDN:", err);
+        setFontIconCSSvar(`"Material Symbols Outlined"`);
+    } finally {
+        // Reveal icons whether the subset succeeded or fell back to CDN
+        document.documentElement.classList.add("icons-ready");
+    }
+}
+
+/** @param {string} fontFamily */
+function setFontIconCSSvar(fontFamily) {
+    // '"My Custom Symbols", "Material Symbols Outlined"'
+    // `"${myIconFontFamily}", "Material Symbols Outlined"`
+    document.documentElement.style.setProperty("--font-icon", fontFamily);
+}
+/** @returns {string} */
+function getFontIconCSSvar() {
+    // return document.documentElement.style.getPropertyValue("--font-icon");
+    return getComputedStyle(document.documentElement)
+        .getPropertyValue('--font-icon')
+        .trim();
+}
+
+/**
+ * @param {string} symbolName 
+ * @param {string} fontFamily 
+ * @returns {Promise<boolean>}
+ */
+export async function isMaterialSymbolLoaded(symbolName, fontFamily = "Material Symbols Outlined") {
+    // 1. Wait for the browser to finish loading active fonts
+    await document.fonts.ready;
+
+    // 2. Quick check: is the font family itself registered and loaded?
+    if (!document.fonts.check(`24px "${fontFamily}"`)) {
+        // return false;
+    }
+    // Check if ANY registered face for this family is loaded (ignores duplicate 'unloaded' entries)
+    const hasLoadedFace = [...document.fonts].some(
+        (f) => f.family.replace(/['"]/g, "") === fontFamily && f.status === "loaded"
+    );
+    if (!hasLoadedFace) {
+        return false;
+    }
+
+    // 3. Measure text width using an offscreen Canvas
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (ctx == null) {
+        throw Error("ctx == null");
+    }
+
+    // Measure the raw ligature name in a standard monospace font
+    ctx.font = "24px monospace";
+    const fallbackWidth = ctx.measureText(symbolName).width;
+
+    // Measure the same string with the Material Symbols font + monospace fallback
+    ctx.font = `24px "${fontFamily}", monospace`;
+    const symbolWidth = ctx.measureText(symbolName).width;
+
+    // When a ligature resolves to a 24px square icon, its width (~24px) 
+    // is significantly narrower than multi-character text like "settings" (~105px).
+    return symbolWidth < fallbackWidth;
+}
+
+// Example usage:
+isMaterialSymbolLoaded("settings").then((loaded) => {
+    console.log("Is 'settings' loaded?", loaded); // true if icon renders, false if missing/unloaded
 });
 
-try {
-  const loadedFont = await font.load();
-  document.fonts.add(loadedFont);
-  document.documentElement.style.setProperty(
-    "--font-icon",
-    '"My Custom Symbols", "Material Symbols Outlined"'
-  );
-} catch (err) {
-  console.warn("Subset font failed to load, falling back to CDN:", err);
-  document.documentElement.style.setProperty(
-    "--font-icon",
-    '"Material Symbols Outlined"'
-  );
-} finally {
-  // Reveal icons whether the subset succeeded or fell back to CDN
-  document.documentElement.classList.add("icons-ready");
+/**
+ * @returns {Set<string>}
+ */
+function getSetNeededIcons() {
+    const setMdcNeeded = new Set()
+        // @ts-ignore - linter does not support ES2025 yet
+        .union(setMdcIconsAlways)
+        .union(setMdcIconsUsed)
+        .union(setMdcIconsMustHave);
+    return setMdcNeeded;
 }

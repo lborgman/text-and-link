@@ -50,7 +50,7 @@ const cssTestText = `
 // ---- test-checkbox block ----
 const detailsCheckbox = () => mkElt("details", { open: "" }, [
     mkElt("summary", undefined, " test-checkbox"),
-    mkElt("label", undefined, [
+    mkElt("label", { style: "overflow:hidden;" }, [
         mkElt("input", { type: "checkbox" }),
         mkElt("span", undefined, " Checkbox (span)")
     ]),
@@ -348,7 +348,7 @@ async function doTheTestsInternal(dv) {
                                     debugger;
                                 }
                                 setButtonOpts.add(jsonOpts);
-                                if (!label && icon) debugger;
+                                // if (!label && icon) debugger;
                                 addButtonExample(optsBtn);
                             })
                         })
@@ -465,9 +465,25 @@ async function doTheTestsInternal(dv) {
     {
         // debugger; // script
         // BeerCSS’s smaller subset (from GitHub) typically includes:
+        const modMdcIcons = (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
+
         /** @param {string} iconName */
-        function insertIcon(iconName) {
-            const eltIcon = mkElt("i", undefined, iconName);
+        async function insertIcon(iconName) {
+            let eltIcon = mkElt("i", undefined, iconName);
+            if (modMdcIcons) {
+                const isKnown = await modMdcIcons.isKnownIconName(iconName);
+                const isGlobalyLoaded = !isKnown ? false
+                    : await modMdcIcons.isMaterialSymbolLoaded(iconName);
+                const woff2FileFontFamily = modMdcIcons.getMyWoff2FileFontFamily();
+                const isWoff2FileLoaded = !isKnown ? false
+                    : await modMdcIcons.isMaterialSymbolLoaded(iconName, woff2FileFontFamily);
+                const isLoaded = isGlobalyLoaded || isWoff2FileLoaded;
+                if (!isLoaded) {
+                    const eltX = mkElt("span", undefined, "X");
+                    eltX.style.color = "red";
+                    eltIcon = eltX;
+                }
+            }
             const spanName = mkElt("span", undefined, `${iconName}: `);
             // const eltTextIcon = mkElt("div", undefined, [iconName, ":", eltIcon]);
             spanName.style.opacity = "0.5";
@@ -497,10 +513,12 @@ async function doTheTestsInternal(dv) {
         */
         [
             "add",
+            "add_link",
             "cancel",
             "check",
             "clear",
             "close",
+            "content_copy",
             "delete",
             "done",
             "download",
@@ -518,6 +536,7 @@ async function doTheTestsInternal(dv) {
             "share",
             "sort",
             "star",
+            "sync",
             "upload",
             "visibility",
             "visibility_off",
