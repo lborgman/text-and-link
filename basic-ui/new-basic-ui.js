@@ -1151,13 +1151,20 @@ export function getMdcIconClass() { return mdcIconsClass; }
  * @category Visual elements
  */
 export function mkMdcIcon(iconName) {
-    if (!modMdcIcons) throw Error("!modMdcIcons");
-    return modMdcIcons.mkMdcIcon(iconName);
-    console.log("mkMdcIcon:", iconName, mdcIconsClass);
-    if (mdcIconsClass == "") { throw Error("mdcIconsClass is not set, call initMdcIcons"); }
-    modMdcIcons?.addToUsedIcons(iconName);
-    const spanIcon = mkElt("span", { class: mdcIconsClass }, iconName);
-    return spanIcon;
+    const eltIconBasic = mkElt("i", undefined, iconName);
+    if (modMdcIcons) {
+        // if (mdcIconsClass == "") { throw Error("mdcIconsClass is not set, call initMdcIcons"); }
+        console.log("mkMdcIcon:", iconName, mdcIconsClass);
+        const eltIconMdc = modMdcIcons.mkMdcIcon(iconName);
+        if (eltIconBasic.outerHTML != eltIconMdc.outerHTML) {
+            debugger;
+            throw Error("eltIconBasic is not correct");
+        }
+        modMdcIcons.addToUsedIcons(iconName);
+    }
+    // const spanIcon = mkElt("span", { class: mdcIconsClass }, iconName);
+    // return spanIcon;
+    return eltIconBasic;
 }
 
 

@@ -73,7 +73,7 @@ const setMdcIconsAlways = new Set();
  * @param {string} iconName 
  * @throws {Error}
  */
-async function addToUsedIcons(iconName) {
+export async function addToUsedIcons(iconName) {
     if (setMdcIconsUsed.has(iconName)) { return; }
     const knowsIt = await isKnownIconName(iconName);
     if (!knowsIt) { throw Error(`There is no icon named "${iconName}"`) }
