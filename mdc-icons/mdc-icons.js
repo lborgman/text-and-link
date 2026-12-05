@@ -792,13 +792,13 @@ async function setFontIconFamily(subsetUrl) {
 }
 
 /** @param {string} fontFamily */
-function setFontIconCSSvar(fontFamily) {
+export function setFontIconCSSvar(fontFamily) {
     // '"My Custom Symbols", "Material Symbols Outlined"'
     // `"${myIconFontFamily}", "Material Symbols Outlined"`
     document.documentElement.style.setProperty("--font-icon", fontFamily);
 }
 /** @returns {string} */
-function getFontIconCSSvar() {
+export function getFontIconCSSvar() {
     // return document.documentElement.style.getPropertyValue("--font-icon");
     return getComputedStyle(document.documentElement)
         .getPropertyValue('--font-icon')

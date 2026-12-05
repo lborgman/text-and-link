@@ -466,6 +466,15 @@
                     evt.stopPropagation();
                     badFun();
                 });
+                const btnFontIcon = mkElt("button", undefined, "Test --font-icon");
+                container.appendChild(btnFontIcon);
+                btnFontIcon.addEventListener("click", async evt => {
+                    evt.stopPropagation();
+                    const modBasicUI = /** @type {BasicUiModule} */ (await import("basic-ui"));
+                    // debugger;
+                    modBasicUI.dialogFontIcon();
+                });
+
 
             }
         </script>

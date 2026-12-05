@@ -346,28 +346,6 @@ export async function showDialog(bdy, retValFun, buttons, dialogClass) {
     }
     addXclose(dlg);
 
-    /*
-    // Look exclusively inside this dialog for the text element
-    const textInput = dlg.querySelector(
-        'textarea, input:not([type="button"]):not([type="submit"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [contenteditable="true"]'
-    );
-    if (textInput && !(textInput instanceof HTMLElement)) {
-        debugger;
-        throw TypeError("textInput is not HTMLElement");
-    }
-
-    if (textInput) {
-        // textInput.focus();
-        dlg.classList.add("has-text-input");
-        /** @type {HTMLDivElement|undefined} * /
-        const eltScroll = mkElt("div", {
-            style: "height: 0.5px; padding: 0; margin:0;",
-            class: "scroll-for-text-input"
-        });
-        dlg.insertBefore(eltScroll, dlg.firstElementChild);
-        scrollForTextInput(dlg);
-    }
-    */
 
 
     document.documentElement.appendChild(dlg);
@@ -1299,3 +1277,43 @@ function syncInpTextAndColorPicker(inpTypeText, inpTypeColor, onAnyInput) {
         onAnyInput();
     });
 }
+
+
+export async function dialogFontIcon() {
+    const oldFontIcon = modMdcIcons?.getFontIconCSSvar();
+    const divAlts = mkElt("div");
+    /** @param {string} altName */
+    const addAlt = (altName) => {
+        const eltRad = mkElt("input", { type: "radio", name: "icon-font", value: altName });
+        if (altName == oldFontIcon) eltRad.checked = true;
+        const eltLabel = mkElt("label", undefined, [eltRad, altName]);
+        divAlts.appendChild(eltLabel);
+    }
+    const fontFaces = [
+        "Material Symbols Subset",
+        "Material Symbols Outlined",
+        "Material Symbols Rounded",
+        "Material Symbols Sharp",
+    ];
+    fontFaces.forEach(ff => {
+        addAlt(ff);
+    });
+    const bdy = mkElt("div", undefined, [
+        mkElt("h2", undefined, "Choose icon font source"),
+        divAlts,
+    ]);
+    const ans = await showDialogConfirm(bdy)
+    console.log({ ans });
+    // debugger;
+    if (ans ){
+        const checked = /** @type {HTMLInputElement} */ (divAlts.querySelector("input:checked"));
+        if (!checked) {
+            debugger;
+            throw Error("No checked alternative");
+        }
+        modMdcIcons?.setFontIconCSSvar(checked.value);
+        snackbar(`Setting "${checked.value}"`);
+    }
+}
+
+dialogFontIcon();
