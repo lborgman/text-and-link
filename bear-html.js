@@ -791,7 +791,7 @@ export function createTabs({ tabs, initial = 0, onChange }) {
         setTimeout(() => { updateTabsLeftRight(nav); }, 1000);
     });
 
-    console.log("btnMoveLeft", btnMoveLeft)
+    // console.log("btnMoveLeft", btnMoveLeft)
 
     tabsWrapper.appendChild(navContainer);
     tabsWrapper.appendChild(btnMoveLeft);

@@ -29,6 +29,7 @@ export function getWoff2Info(woffUrl) {
  * @throws {Error}
  */
 async function fontkitGetWoff2Info(woffUrl) {
+    console.warn("%cfontkitGetWoff2Info", "font-size:18px;", woffUrl);
     let response;
     try {
         response = await fetch(woffUrl);
@@ -55,9 +56,9 @@ async function fontkitGetWoff2Info(woffUrl) {
     })();
 
     const font = modFontkit.create(new Uint8Array(arrayBuffer));
-    console.log('Style / Family:', font.familyName); // "Material Symbols Outlined"
-    console.log('Full Name:', font.fullName);        // "Material Symbols Outlined Regular"
-    console.log('Axes:', Object.keys(font.variationAxes)); // ['FILL', 'wght', 'GRAD', 'opsz']
+    console.log('.familyName:', font.familyName); // "Material Symbols Outlined"
+    console.log('.fullName:', font.fullName);        // "Material Symbols Outlined Regular"
+    console.log('.variationAxes:', Object.keys(font.variationAxes)); // ['FILL', 'wght', 'GRAD', 'opsz']
 
     const codepoints = font.characterSet; // Array of codepoints (numbers)
     const familyName = font.familyName;

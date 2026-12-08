@@ -52,10 +52,10 @@ async function onPublicInternet(msTimeOut = 3000) {
             cache: "no-store",
             signal: controller.signal
         });
-        console.log("on public internet");
+        // console.log("%cOn public internet", "color:green");
         return true;
     } catch {
-        console.log("not on public internet");
+        console.log("%cNot on public internet", "color:red;");
         return false;
     } finally {
         clearTimeout(tmr);
@@ -87,7 +87,6 @@ export async function addToUsedIcons(iconName) {
  */
 export function mkMdcIcon(iconName) {
     addToUsedIcons(iconName);
-    // if (mdcIconsClass.length == 0) { throw Error("mdcIconsClass is not set"); }
     // beer.css uses <i>
     const eltIcon = mkElt("i", undefined, iconName);
     return eltIcon;
@@ -99,26 +98,20 @@ const setIconsInMyWoff2File = new Set();
 const mdcIconRegex = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 
 /**
- * param {IconStyle} iconStyle
  * @param {string[]} [mustHaveIcons]
  * @throws {Error}
  */
-// export async function initMdcIcons(iconStyle, mustHaveIcons = []) {
-export async function initMdcIcons(mustHaveIcons = []) {
+export async function initCollectMdcIcons(mustHaveIcons = []) {
     const isIconNameArray = (/** @type {any} */ val) =>
         Array.isArray(val) && val.every((item) =>
             typeof item === 'string' && mdcIconRegex.test(item));
     if (!isIconNameArray(mustHaveIcons)) { throw Error(`mustHaveIcons must be array of icon names`) };
-    // if (!isIconStyle(iconStyle)) throw Error(`Not iconStyle: "${iconStyle}"`);
 
-    // debugger;
     mustHaveIcons.forEach(icon => {
-        // addToUsedIcons(icon);
         setMdcIconsMustHave.add(icon);
     });
 
     let strNetworkErr = "";
-    // mdcIconStyle = iconStyle;
     const onInternet = await onPublicInternet();
     if (!onInternet) {
         strNetworkErr = "off Internet";
@@ -592,8 +585,8 @@ async function getCodepointsRecords() {
 
 /** @type {CodePoints} */
 const codepoints = await getCodepointsRecords();
-const knowsHome = await isKnownIconName("home");
-console.log("knowsHome:", knowsHome);
+// const knowsHome = await isKnownIconName("home");
+// console.log("knowsHome:", knowsHome);
 
 /**
  * @param {string} iconName
@@ -759,9 +752,7 @@ function checkFontIcon() {
 
 // const subsetUrl = "../mdc-icons/woff2/my-symbols.woff2";
 // const subsetUrl = urlMyWoff2File;
-if (confirm("set my font-face")) {
-    setFontIconFamily(urlMyWoff2File);
-}
+// if (confirm("set my font-face")) { setFontIconFamily(urlMyWoff2File); }
 
 export function getMyWoff2FileFontFamily() {
     return myWoff2FileIconFontFamily;
@@ -847,9 +838,8 @@ export async function isMaterialSymbolLoaded(symbolName, fontFamily = "Material 
 }
 
 // Example usage:
-isMaterialSymbolLoaded("settings").then((loaded) => {
-    console.log("Is 'settings' loaded?", loaded); // true if icon renders, false if missing/unloaded
-});
+// true if icon renders, false if missing/unloaded
+// isMaterialSymbolLoaded("settings").then((loaded) => { console.log("Is 'settings' loaded?", loaded); });
 
 /**
  * @returns {Set<string>}

@@ -1085,34 +1085,12 @@ const basicUImdcIconStyles = /** @type {const} */ (["Outlined", "Rounded", "Shar
 
 
 let mdcIconsClass = "";
-// initBasicUImdcIconStyle("Outlined", ["home"]);
 
 /**
- * param {IconStyle} iconStyle
  * @param {string[]} [mustHaveIcons]
  */
-// function initBasicUImdcIconStyle(iconStyle, mustHaveIcons = []) {
-function initBasicUImdcIconStyle(mustHaveIcons = []) {
-    /*
-    if (-1 == basicUImdcIconStyles.indexOf(iconStyle)) {
-        const msg = `Unknown iconStyle=="${iconStyle}"`;
-        console.error(msg);
-        debugger;
-        throw Error(msg);
-    }
-    */
-    // modMdcIcons?.initMdcIcons(iconStyle, mustHaveIcons);
-    modMdcIcons?.initMdcIcons(mustHaveIcons);
-    // mdcIconsClass = `material-symbols-${iconStyle.toLowerCase()}`;
-}
-/**
- * param {IconStyle} iconStyle
- * @param {string[]} [mustHaveIcons]
- */
-// export function initMdcIcons(iconStyle, mustHaveIcons) {
-export function initMdcIcons(mustHaveIcons) {
-    // initBasicUImdcIconStyle(iconStyle, mustHaveIcons);
-    initBasicUImdcIconStyle(mustHaveIcons);
+export function initBasicUIcollectMdcIcons(mustHaveIcons) {
+    modMdcIcons?.initCollectMdcIcons(mustHaveIcons);
 }
 
 /**
@@ -1131,7 +1109,6 @@ export function getMdcIconClass() { return mdcIconsClass; }
 export function mkMdcIcon(iconName) {
     const eltIconBasic = mkElt("i", undefined, iconName);
     if (modMdcIcons) {
-        // if (mdcIconsClass == "") { throw Error("mdcIconsClass is not set, call initMdcIcons"); }
         console.log("mkMdcIcon:", iconName, mdcIconsClass);
         const eltIconMdc = modMdcIcons.mkMdcIcon(iconName);
         if (eltIconBasic.outerHTML != eltIconMdc.outerHTML) {
@@ -1140,8 +1117,6 @@ export function mkMdcIcon(iconName) {
         }
         modMdcIcons.addToUsedIcons(iconName);
     }
-    // const spanIcon = mkElt("span", { class: mdcIconsClass }, iconName);
-    // return spanIcon;
     return eltIconBasic;
 }
 
@@ -1316,4 +1291,4 @@ export async function dialogFontIcon() {
     }
 }
 
-dialogFontIcon();
+// dialogFontIcon();
