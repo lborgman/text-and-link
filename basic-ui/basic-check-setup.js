@@ -492,8 +492,6 @@ async function doTheTestsInternal(dv) {
             divTestIcons.appendChild(eltTextIcon);
         }
 
-        // const divTestIcons = document.getElementById("test-icons")?.querySelector("div");
-        // if (divTestIcons == null) throw Error("divTestIcons == null");
         const detTestIcons = document.getElementById("test-icons");
 
         const divTestIconsSetup = mkElt("div");
@@ -520,18 +518,20 @@ async function doTheTestsInternal(dv) {
             const woff2url = await (/** @param {string} fontIcon */ async function (fontIcon) {
                 switch (fontIcon) {
                     case "Subset":
-                        debugger;
                         const arrFF = await getLoadedFontUrls();
                         console.log({ arrFF });
                         if (arrFF.length > 1) { debugger; }
                         if (arrFF.length < 1) { debugger; }
                         const ff0 = arrFF[0];
                         console.log({ ff0 });
-                        debugger;
                         const woff2FileUrl = ff0.fontUrls[0];
                         console.log({ woff2FileUrl });
-                        debugger;
-                        return woff2FileUrl;
+                        const respHead = await fetch(woff2FileUrl, { method: "HEAD" });
+                        if (respHead.ok) {
+                            return woff2FileUrl;
+                        }
+                        const fallbackUrl = ff0.fontUrls[1];
+                        return fallbackUrl;
                         break;
                     default:
                         return "https://fonts.googleapis.com/css2?family=Material+Symbols+"
@@ -541,7 +541,12 @@ async function doTheTestsInternal(dv) {
                 }
             })(fontIcon.slice(17));
             const info = await modWoffCodepoints.getWoff2Info(woff2url);
-            debugger;
+            console.log({ divTestIconsFontInfo });
+            divTestIconsFontInfo.textContent = "";
+            divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.familyName: ${info.familyName}`));
+            divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.codepoints: ${info.codepoints.length}`));
+            // debugger;
+            updateAllIcons();
         });
 
         const addRadIconStyle = (fontFace) => {
@@ -559,6 +564,11 @@ async function doTheTestsInternal(dv) {
         ];
         fontFaces.forEach(ff => addRadIconStyle(ff));
 
+
+        const divTestIconsInfo = mkElt("div");
+        detTestIcons?.appendChild(divTestIconsInfo);
+        divTestIconsInfo.classList.add("surface-container-highest");
+        divTestIconsInfo.style.padding = "1rem";
 
         const divTestIcons = mkElt("div");
         detTestIcons?.appendChild(divTestIcons);
@@ -581,38 +591,41 @@ async function doTheTestsInternal(dv) {
         // Form icons
         "visibility, visibility_off"
         */
-        [
-            "add",
-            "add_link",
-            "cancel",
-            "check",
-            "clear",
-            "close",
-            "content_copy",
-            "delete",
-            "done",
-            "download",
-            "edit",
-            "error",
-            "favorite",
-            "filter_list",
-            "help",
-            "info",
-            "menu",
-            "print",
-            "remove",
-            "search",
-            "settings",
-            "share",
-            "sort",
-            "star",
-            "sync",
-            "upload",
-            "visibility",
-            "visibility_off",
-            "warning"
-        ]
-            .forEach(n => insertIcon(n));
+        updateAllIcons();
+        function updateAllIcons() {
+            [
+                "add",
+                "add_link",
+                "cancel",
+                "check",
+                "clear",
+                "close",
+                "content_copy",
+                "delete",
+                "done",
+                "download",
+                "edit",
+                "error",
+                "favorite",
+                "filter_list",
+                "help",
+                "info",
+                "menu",
+                "print",
+                "remove",
+                "search",
+                "settings",
+                "share",
+                "sort",
+                "star",
+                "sync",
+                "upload",
+                "visibility",
+                "visibility_off",
+                "warning"
+            ]
+                .forEach(n => insertIcon(n));
+        }
 
     }
 
