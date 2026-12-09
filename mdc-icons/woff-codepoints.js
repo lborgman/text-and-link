@@ -6,16 +6,20 @@ if (document.currentScript) throw Error("import .currentScript"); // is module
 
 
 /* @type {undefined|Promise<any[]>} */
-/** @type {undefined|Promise<Woff2Info>} */
-let promCodePoints;
+/* @type {undefined|Promise<Woff2Info>} */
+/** @type {{ [url: string]: Promise<Woff2Info> | undefined }} */
+const promCodePoints = {};
 
 /**
  * @param {string} woffUrl 
  * @returns {Promise<Woff2Info>}
  */
 export function getWoff2Info(woffUrl) {
-    promCodePoints = promCodePoints || fontkitGetWoff2Info(woffUrl);
-    return promCodePoints;
+    // promCodePoints = promCodePoints || fontkitGetWoff2Info(woffUrl);
+    const prom = promCodePoints[woffUrl] || fontkitGetWoff2Info(woffUrl);
+    promCodePoints[woffUrl] = prom;
+    // return promCodePoints;
+    return prom;
 }
 /**
  * @typedef {object} Woff2Info
@@ -23,19 +27,21 @@ export function getWoff2Info(woffUrl) {
  * @property {string} familyName
  * @property {Object[]} variationAxes
  */
+
+
 /**
- * @param {string} woffUrl 
+ * @param {string} possibleWoffUrl
  * @returns {Promise<Woff2Info>}
  * @throws {Error}
  */
-async function fontkitGetWoff2Info(woffUrl) {
-    console.warn("%cfontkitGetWoff2Info", "font-size:18px;", woffUrl);
+async function fontkitGetWoff2Info(possibleWoffUrl) {
+    console.warn("%cfontkitGetWoff2Info", "font-size:18px;", possibleWoffUrl);
+    const woffUrl = await getActualFontUrl(possibleWoffUrl);
     let response;
     try {
         response = await fetch(woffUrl);
     } catch (err) {
         console.error(woffUrl, err);
-        // throw Error(err);
         throw err;
     }
     if (!response.ok) {
@@ -68,4 +74,40 @@ async function fontkitGetWoff2Info(woffUrl) {
         familyName,
         variationAxes,
     }
+}
+
+/**
+ * @param {string} url 
+ * @returns {Promise<string>}
+ * @throws {Error}
+ */
+async function getActualFontUrl(url) {
+    const response = await fetch(url);
+
+    const contentType = response.headers.get("content-type") || "";
+
+    // Already a font
+    if (
+        contentType.includes("font") ||
+        url.endsWith(".woff2")
+    ) {
+        return url;
+    }
+
+    // Google Fonts CSS
+    if (contentType.includes("css") || contentType.includes("text/plain")) {
+        const css = await response.text();
+
+        const match = css.match(
+            /url\((https:\/\/[^)]+\.woff2)\)/i
+        );
+
+        if (!match) {
+            throw Error("No WOFF2 URL found in CSS");
+        }
+
+        return match[1];
+    }
+
+    throw Error(`Unexpected content type: ${contentType}`);
 }

@@ -137,7 +137,7 @@ const detailsTestButton = () => mkElt("details", { id: "test-button" }, [
 // ---- test-icons block ----
 const detailsTestIcons = () => mkElt("details", { id: "test-icons" }, [
     mkElt("summary", undefined, "test-icons"),
-    mkElt("div", undefined, [])
+    // mkElt("div", undefined, [])
 ]);
 
 
@@ -491,8 +491,78 @@ async function doTheTestsInternal(dv) {
             if (!divTestIcons) throw Error("!divTestIcons");
             divTestIcons.appendChild(eltTextIcon);
         }
-        const divTestIcons = document.getElementById("test-icons")?.querySelector("div");
-        if (divTestIcons == null) throw Error("divTestIcons == null");
+
+        // const divTestIcons = document.getElementById("test-icons")?.querySelector("div");
+        // if (divTestIcons == null) throw Error("divTestIcons == null");
+        const detTestIcons = document.getElementById("test-icons");
+
+        const divTestIconsSetup = mkElt("div");
+        detTestIcons?.appendChild(divTestIconsSetup);
+
+        const divTestIconsRad = mkElt("div");
+        divTestIconsSetup.appendChild(divTestIconsRad);
+        divTestIconsRad.style.display = "flex";
+        divTestIconsRad.style.flexWrap = "wrap";
+        divTestIconsRad.style.gap = "5px";
+        divTestIconsRad.style.padding = "3px";
+
+        const divTestIconsFontInfo = mkElt("div");
+        divTestIconsSetup.appendChild(divTestIconsFontInfo);
+
+        const modWoffCodepoints = await import("../mdc-icons/woff-codepoints.js");
+
+        divTestIconsRad.addEventListener("change", async evt => {
+            const target = /** @type {HTMLInputElement} */ (evt.target);
+            console.log("test", target);
+            const fontIcon = target.value;
+            modMdcIcons?.setFontIconCSSvar(fontIcon);
+            // const woff2url = switch (fontIcon) { default: "dumy" }
+            const woff2url = await (/** @param {string} fontIcon */ async function (fontIcon) {
+                switch (fontIcon) {
+                    case "Subset":
+                        debugger;
+                        const arrFF = await getLoadedFontUrls();
+                        console.log({ arrFF });
+                        if (arrFF.length > 1) { debugger; }
+                        if (arrFF.length < 1) { debugger; }
+                        const ff0 = arrFF[0];
+                        console.log({ ff0 });
+                        debugger;
+                        const woff2FileUrl = ff0.fontUrls[0];
+                        console.log({ woff2FileUrl });
+                        debugger;
+                        return woff2FileUrl;
+                        break;
+                    default:
+                        return "https://fonts.googleapis.com/css2?family=Material+Symbols+"
+                            + fontIcon
+                            // + ":opsz,wght,FILL,GRAD@24,400,0,0&icon_names=adb,clear,close,delete_forever,enhanced_encryption,info_i,menu,p2p,passkey,phone_android,qr_code_2,route,search,shield_with_heart,visibility"
+                            + ":opsz,wght,FILL,GRAD@24,400,0,0";
+                }
+            })(fontIcon.slice(17));
+            const info = await modWoffCodepoints.getWoff2Info(woff2url);
+            debugger;
+        });
+
+        const addRadIconStyle = (fontFace) => {
+            const rad = mkElt("input", { type: "radio", name: "rad-icon-style", value: fontFace });
+            const lbl = mkElt("label", undefined, [rad, fontFace.slice(17)]);
+            lbl.style.marginLeft = "5px";
+            divTestIconsRad.appendChild(lbl);
+        }
+        // --font-icon
+        const fontFaces = [
+            "Material Symbols Subset",
+            "Material Symbols Outlined",
+            "Material Symbols Rounded",
+            "Material Symbols Sharp",
+        ];
+        fontFaces.forEach(ff => addRadIconStyle(ff));
+
+
+        const divTestIcons = mkElt("div");
+        detTestIcons?.appendChild(divTestIcons);
+
         divTestIcons.classList.add("surface");
         divTestIcons.style.display = "flex";
         divTestIcons.style.flexWrap = "wrap";
@@ -647,3 +717,61 @@ export function checkSetupDialog() {
     modBasic.showDialog(bdy, undefined, undefined, "large");
     doTheTestsInternal(dv);
 }
+
+async function getLoadedFontUrls() {
+    // 1. Wait for active fonts to finish loading
+    await document.fonts.ready;
+
+    // 2. Collect details of fonts that actually loaded
+    const loadedFonts = [...document.fonts].filter((f) => f.status === 'loaded');
+    const results = [];
+
+    // 3. Loop through all loaded .css files
+    for (const sheet of document.styleSheets) {
+        // Skip inline <style> tags if you only care about external .css files
+        if (!sheet.href) continue;
+
+        let rules;
+        try {
+            rules = sheet.cssRules;
+        } catch (e) {
+            // Happens only if the .css file is on a different domain without CORS headers
+            console.warn(`Skipped cross-origin stylesheet: ${sheet.href}`);
+            continue;
+        }
+
+        for (const rule of rules) {
+            if (rule instanceof CSSFontFaceRule) {
+                const family = rule.style.getPropertyValue('font-family').replace(/['"]/g, '').trim();
+                const weight = rule.style.getPropertyValue('font-weight') || '400';
+                const style = rule.style.getPropertyValue('font-style') || 'normal';
+                const src = rule.style.getPropertyValue('src');
+
+                // Check if this specific @font-face matches a font in document.fonts
+                const isLoaded = loadedFonts.some(
+                    (f) => f.family.replace(/['"]/g, '').trim() === family
+                );
+
+                if (isLoaded && src) {
+                    // Extract URLs and resolve relative paths against the .css file's location
+                    const urls = [...src.matchAll(/url\(['"]?([^'")]+)['"]?\)/gi)].map(
+                        (match) => new URL(match[1], sheet.href).href
+                    );
+
+                    results.push({
+                        family,
+                        weight,
+                        style,
+                        cssFile: sheet.href,
+                        fontUrls: urls,
+                    });
+                }
+            }
+        }
+    }
+
+    return results;
+}
+
+// Usage
+// getLoadedFontUrls().then(console.log);
