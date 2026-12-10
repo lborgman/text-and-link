@@ -546,7 +546,14 @@ async function doTheTestsInternal(dv) {
                         if (respHead.ok) {
                             return woff2FileUrl;
                         }
+                        console.warn(`${fontIcon}: Could not get "${woff2FileUrl}"`);
                         const fallbackUrl = ff0.fontUrls[1];
+                        if (!fallbackUrl) {
+                            const msg = `${fontIcon}: Could not get "${woff2FileUrl}" and no fallback`;
+                            console.error(msg);
+                            debugger;
+                            throw Error(msg);
+                        }
                         return fallbackUrl;
                         break;
                     default:

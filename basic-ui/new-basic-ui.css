@@ -877,8 +877,8 @@ dl.basic-ui_dl {
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url(../mdc-icons/woff2/my-symbols.woff2) format("woff2"),
-        url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-subset.woff2) format("woff2");
+    src: url(../mdc-icons/woff2/my-symbols.woff2) format("woff2");
+        /* url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-subset.woff2) format("woff2"); */
 }
 /*
 

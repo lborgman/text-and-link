@@ -785,8 +785,19 @@ async function setFontIconFamily(subsetUrl) {
 
 /** @param {string} fontFamily */
 export function setFontIconCSSvar(fontFamily) {
-    // '"My Custom Symbols", "Material Symbols Outlined"'
-    // `"${myIconFontFamily}", "Material Symbols Outlined"`
+    // "${myIconFontFamily}"
+    const knownFamilies = [
+        "Material Symbols Subset",
+        "Material Symbols Outlined",
+        "Material Symbols Rounded",
+        "Material Symbols Sharp",
+    ];
+    if (!knownFamilies.includes(fontFamily)) {
+        const msg = `Unknown font icon family: "${fontFamily}"`;
+        console.error(msg);
+        debugger;
+        throw Error(msg);
+    }
     document.documentElement.style.setProperty("--font-icon", fontFamily);
 }
 /** @returns {string} */

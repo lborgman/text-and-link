@@ -15,10 +15,8 @@ const promCodePoints = {};
  * @returns {Promise<Woff2Info>}
  */
 export function getWoff2Info(woffUrl) {
-    // promCodePoints = promCodePoints || fontkitGetWoff2Info(woffUrl);
     const prom = promCodePoints[woffUrl] || fontkitGetWoff2Info(woffUrl);
     promCodePoints[woffUrl] = prom;
-    // return promCodePoints;
     return prom;
 }
 /**

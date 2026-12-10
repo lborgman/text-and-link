@@ -1336,6 +1336,9 @@ export async function canBeFetched(url) {
  * @param {number} [delay=100] - Debounce delay in milliseconds.
  */
 export function preventHeightShrink(element, delay = 100) {
+    // Add a dummy class for debugger:
+    element.classList.add("prevent-height-shrink");
+
     let maxHeight = element.offsetHeight;
     /** @type {ReturnType<typeof setTimeout> | undefined} */
     let timeoutId = undefined;
