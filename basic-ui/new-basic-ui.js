@@ -1280,15 +1280,100 @@ export async function dialogFontIcon() {
     const ans = await showDialogConfirm(bdy)
     console.log({ ans });
     // debugger;
-    if (ans ){
+    if (ans) {
         const checked = /** @type {HTMLInputElement} */ (divAlts.querySelector("input:checked"));
         if (!checked) {
             debugger;
             throw Error("No checked alternative");
         }
-        modMdcIcons?.setFontIconCSSvar(checked.value);
+        if (!modMdcIcons) throw Error("!modMdcIcons");
+        modMdcIcons.setFontIconCSSvar(checked.value);
         snackbar(`Setting "${checked.value}"`);
     }
 }
 
 // dialogFontIcon();
+
+
+/**
+ * Check if url can be fetched, falling back to GET if HEAD is not allowed.
+ * @param {string} url
+ * @returns {Promise<boolean>}
+ */
+export async function canBeFetched(url) {
+    try {
+        const headResp = await fetch(url, { method: "HEAD" });
+
+        // If HEAD is blocked (405), fall back to a GET request
+        if (headResp.status === 405) {
+            const controller = new AbortController();
+            const getResp = await fetch(url, {
+                method: "GET",
+                signal: controller.signal
+            });
+
+            // Cancel the body download immediately after getting headers
+            controller.abort();
+            return getResp.ok;
+        }
+
+        return headResp.ok;
+    } catch (err) {
+        return false;
+    }
+}
+
+
+/**
+ * Prevents an HTML element from shrinking below its tallest recorded height,
+ * debouncing rapid resize events (such as window dragging).
+ *
+ * Note:
+ * - Can be called before elment is attached to the DOM!
+ * - Will be garbaged collected when removed. (ResizeObserver is a "weak" connection.)
+ *
+ * @param {HTMLElement} element - The DOM element to watch.
+ * @param {number} [delay=100] - Debounce delay in milliseconds.
+ */
+export function preventHeightShrink(element, delay = 100) {
+    let maxHeight = element.offsetHeight;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let timeoutId = undefined;
+
+    element.style.minHeight = `${maxHeight}px`;
+
+    const observer = new ResizeObserver((entries) => {
+        const currentHeight = Math.round(entries[0].borderBoxSize[0].blockSize);
+
+        // Exit immediately if it didn't grow
+        if (currentHeight <= maxHeight) return;
+
+        // Clear any pending lock and wait until resizing settles
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+            // Re-verify the latest height once resizing pauses
+            const settledHeight = element.offsetHeight;
+            if (settledHeight > maxHeight) {
+                maxHeight = settledHeight;
+                element.style.minHeight = `${maxHeight}px`;
+            }
+        }, delay);
+    });
+
+    observer.observe(element);
+
+    return {
+        reset() {
+            clearTimeout(timeoutId);
+            element.style.minHeight = '';
+            maxHeight = element.offsetHeight;
+            element.style.minHeight = `${maxHeight}px`;
+        },
+        disconnect() {
+            clearTimeout(timeoutId);
+            observer.disconnect();
+            element.style.minHeight = '';
+        }
+    };
+}
+

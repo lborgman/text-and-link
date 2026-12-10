@@ -467,18 +467,33 @@ async function doTheTestsInternal(dv) {
         // BeerCSS’s smaller subset (from GitHub) typically includes:
         const modMdcIcons = (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
 
-        /** @param {string} iconName */
-        async function insertIcon(iconName) {
+        /**
+         * @param {string} iconName
+         * @param {boolean} isGlobalFont
+         * */
+        async function insertIconForTest(iconName, isGlobalFont) {
             let eltIcon = mkElt("i", undefined, iconName);
             if (modMdcIcons) {
-                const isKnown = await modMdcIcons.isKnownIconName(iconName);
-                const isGlobalyLoaded = !isKnown ? false
-                    : await modMdcIcons.isMaterialSymbolLoaded(iconName);
-                const woff2FileFontFamily = modMdcIcons.getMyWoff2FileFontFamily();
-                const isWoff2FileLoaded = !isKnown ? false
-                    : await modMdcIcons.isMaterialSymbolLoaded(iconName, woff2FileFontFamily);
-                const isLoaded = isGlobalyLoaded || isWoff2FileLoaded;
-                if (!isLoaded) {
+                class NoIconError extends Error {
+                    constructor(message) {
+                        super(message); // (1)
+                        this.name = "NoIconError"; // (2)
+                    }
+                }
+                try {
+                    const isKnown = await modMdcIcons.isKnownIconName(iconName);
+                    if (!isKnown) throw new NoIconError("!isKnown");
+                    if (isGlobalFont) {
+                        const isGlobalyLoaded = await modMdcIcons.isIconAvailable(iconName);
+                        if (!isGlobalyLoaded) throw new NoIconError("!isGlobalyLoaded");
+                    } else {
+                        const woff2FileFontFamily = modMdcIcons.getMyWoff2FileFontFamily();
+                        const isWoff2FileLoaded = await modMdcIcons.isIconAvailable(iconName, woff2FileFontFamily);
+                        if (!isWoff2FileLoaded) throw new NoIconError("!isWoff2FileLoaded");
+                    }
+                    // const isLoaded = (isGlobalyLoaded && isGlobalFont) || isWoff2FileLoaded;
+                } catch (err) {
+                    if (!(err instanceof NoIconError)) throw err;
                     const eltX = mkElt("span", undefined, "X");
                     eltX.style.color = "red";
                     eltIcon = eltX;
@@ -513,7 +528,8 @@ async function doTheTestsInternal(dv) {
             const target = /** @type {HTMLInputElement} */ (evt.target);
             console.log("test", target);
             const fontIcon = target.value;
-            modMdcIcons?.setFontIconCSSvar(fontIcon);
+            if (!modMdcIcons) throw Error("!modMdcIcons");
+            modMdcIcons.setFontIconCSSvar(fontIcon);
             // const woff2url = switch (fontIcon) { default: "dumy" }
             const woff2url = await (/** @param {string} fontIcon */ async function (fontIcon) {
                 switch (fontIcon) {
@@ -545,8 +561,30 @@ async function doTheTestsInternal(dv) {
             divTestIconsFontInfo.textContent = "";
             divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.familyName: ${info.familyName}`));
             divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.codepoints: ${info.codepoints.length}`));
+            divTestIconsFontInfo.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+            });
             // debugger;
-            updateAllIcons();
+            const isGlobalFont = info.codepoints.length > 100; // FIX-ME:
+            if (!isGlobalFont) {
+                // debugger;
+                const divLocal = mkElt("div", undefined, woff2url);
+                divTestIconsFontInfo.appendChild(divLocal);
+                const canFetch = await modBasic.canBeFetched(woff2url);
+                if (!canFetch) {
+                    divLocal.appendChild(mkElt("div", undefined, "!cantFetch"));
+                    divLocal.style.color = "red";
+                }
+                const temp = await modMdcIcons?.getMdcSymbolsInWoff2File(woff2url);
+                console.log({ temp });
+                const temp2 = temp?.replaceAll(",", " ");
+                // divTestIconsFontInfo.appendChild(mkElt("div", undefined, temp2));
+                // debugger;
+            }
+            setTimeout(() => {
+                updateAllIcons(isGlobalFont);
+            }, 20);
         });
 
         const addRadIconStyle = (fontFace) => {
@@ -571,6 +609,7 @@ async function doTheTestsInternal(dv) {
         divTestIconsInfo.style.padding = "1rem";
 
         const divTestIcons = mkElt("div");
+        modBasic.preventHeightShrink(divTestIcons);
         detTestIcons?.appendChild(divTestIcons);
 
         divTestIcons.classList.add("surface");
@@ -591,8 +630,10 @@ async function doTheTestsInternal(dv) {
         // Form icons
         "visibility, visibility_off"
         */
-        updateAllIcons();
-        function updateAllIcons() {
+        // updateAllIcons();
+        /** @param {boolean} isGlobalFont */
+        function updateAllIcons(isGlobalFont) {
+            divTestIcons.textContent = "";
             [
                 "add",
                 "add_link",
@@ -603,6 +644,7 @@ async function doTheTestsInternal(dv) {
                 "content_copy",
                 "delete",
                 "done",
+                /*
                 "download",
                 "edit",
                 "error",
@@ -623,8 +665,9 @@ async function doTheTestsInternal(dv) {
                 "visibility",
                 "visibility_off",
                 "warning"
+                */
             ]
-                .forEach(n => insertIcon(n));
+                .forEach(n => insertIconForTest(n, isGlobalFont));
         }
 
     }

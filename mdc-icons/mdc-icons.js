@@ -15,7 +15,8 @@ if (!isLocalHost) {
     throw Error(msg);
 }
 
-const myWoff2FileIconFontFamily = "mdc-icons.js MDC Symbols"; // FIX-ME:
+// const myWoff2FileIconFontFamily = "mdc-icons.js MDC Symbols"; // FIX-ME:
+const myWoff2FileIconFontFamily = "Material Symbols Subset"; // FIX-ME:
 
 const mdcIconStyles = /** @type {const} */ (["Outlined", "Rounded", "Sharp"]);
 /** @typedef {(typeof mdcIconStyles)[number]} IconStyle */
@@ -405,7 +406,7 @@ async function checkWoff2icons(action) {
  * @param {string} woffUrl 
  * @returns {Promise<string|undefined>}
  */
-async function getMdcSymbolsInWoff2File(woffUrl) {
+export async function getMdcSymbolsInWoff2File(woffUrl) {
     const modWoffCodepoints = await import("./woff-codepoints.js");
     // debugger;
     const objWoff2Info = await modWoffCodepoints.getWoff2Info(woffUrl);
@@ -801,7 +802,7 @@ export function getFontIconCSSvar() {
  * @param {string} fontFamily 
  * @returns {Promise<boolean>}
  */
-export async function isMaterialSymbolLoaded(symbolName, fontFamily = "Material Symbols Outlined") {
+export async function isIconAvailable(symbolName, fontFamily = "Material Symbols Outlined") {
     // 1. Wait for the browser to finish loading active fonts
     await document.fonts.ready;
 
@@ -839,7 +840,7 @@ export async function isMaterialSymbolLoaded(symbolName, fontFamily = "Material 
 
 // Example usage:
 // true if icon renders, false if missing/unloaded
-// isMaterialSymbolLoaded("settings").then((loaded) => { console.log("Is 'settings' loaded?", loaded); });
+// isIconAvailable("settings").then((loaded) => { console.log("Is 'settings' loaded?", loaded); });
 
 /**
  * @returns {Set<string>}
