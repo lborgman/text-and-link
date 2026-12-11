@@ -783,16 +783,18 @@ async function setFontIconFamily(subsetUrl) {
     }
 }
 
+const knownIconFamilies = [
+    "Material Symbols Subset",
+    "Material Symbols Outlined",
+    "Material Symbols Rounded",
+    "Material Symbols Sharp",
+];
+Object.freeze(knownIconFamilies);
+
 /** @param {string} fontFamily */
 export function setFontIconCSSvar(fontFamily) {
     // "${myIconFontFamily}"
-    const knownFamilies = [
-        "Material Symbols Subset",
-        "Material Symbols Outlined",
-        "Material Symbols Rounded",
-        "Material Symbols Sharp",
-    ];
-    if (!knownFamilies.includes(fontFamily)) {
+    if (!knownIconFamilies.includes(fontFamily)) {
         const msg = `Unknown font icon family: "${fontFamily}"`;
         console.error(msg);
         debugger;

@@ -48,7 +48,7 @@ const cssTestText = `
 
 
 // ---- test-checkbox block ----
-const detailsCheckbox = () => mkElt("details", { open: "" }, [
+const detailsCheckbox = () => mkElt("details", undefined, [
     mkElt("summary", undefined, " test-checkbox"),
     mkElt("label", { style: "overflow:hidden;" }, [
         mkElt("input", { type: "checkbox" }),
@@ -66,14 +66,14 @@ const mySwitch = modBear.createSwitch({
     checked: true,
     // label: "switch"
 });
-const detailsSwitch = () => mkElt("details", { open: "" }, [
+const detailsSwitch = () => mkElt("details", undefined, [
     mkElt("summary", undefined, " test-switch"),
     mkElt("div", undefined, mySwitch.container)
     // mySwitch.wrapper
 ]);
 
 // ---- test-radio block ----
-const detailsRadio = () => mkElt("details", { open: "" }, [
+const detailsRadio = () => mkElt("details", undefined, [
     mkElt("summary", undefined, "test-radio"),
     mkElt("label", undefined, [
         mkElt("input", { type: "radio", name: "test", value: "1" }),
@@ -135,7 +135,7 @@ const detailsTestButton = () => mkElt("details", { id: "test-button" }, [
 ]);
 
 // ---- test-icons block ----
-const detailsTestIcons = () => mkElt("details", { id: "test-icons" }, [
+const detailsTestIcons = () => mkElt("details", { id: "test-icons", open: "" }, [
     mkElt("summary", undefined, "test-icons"),
     // mkElt("div", undefined, [])
 ]);
@@ -214,14 +214,15 @@ const divSurfaceVariant = () => mkElt("div", {
         id: "testVisual-result",
         style: "display:none; background-color:yellow; color:red; padding:8px; border-radius: 0;"
     }),
-    detailsCheckbox(),
-    detailsSwitch(),
-    detailsRadio(),
-    detailsTestText(),
+    // Sorted:
     detailsTestButton(),
+    detailsCheckbox(),
     detailsTestIcons(),
-    detailsTestTabs(),
+    detailsRadio(),
     detailsTestSliders(),
+    detailsSwitch(),
+    detailsTestTabs(),
+    detailsTestText(),
 ]);
 
 // ---- top-level details#basic-ui_debugVisual ----
@@ -392,7 +393,9 @@ async function doTheTestsInternal(dv) {
             // for (const key in btnOpts) {
             // const val = btnOpts[key];
             for (const [key, val] of Object.entries(btnOpts)) {
-                const displayVal = val instanceof Node ? val.cloneNode(true) : val;
+                const displayVal = val instanceof HTMLElement
+                    ? /** @type {HTMLElement} */ (val.cloneNode(true))
+                    : String(val);
                 const elt = mkElt("span", undefined, [`${key}: `, displayVal]);
                 elt.style.border = "0.5px solid";
                 elt.style.border = "none";
@@ -405,17 +408,20 @@ async function doTheTestsInternal(dv) {
             container.style.width = "100px";
             container.style.padding = "4px";
             try {
+                // btnOpts.title = "dummy test title"; // FIX-ME:
                 const eltButton = modBear.createButton(btnOpts);
                 containerBtn.appendChild(eltButton);
             } catch (err) {
-                const txtErr = err.toString().slice(7);
+                const txtErr = (err instanceof Error ? err.message : String(err));
                 const arrKnownErr = [
                     "Neither title or label",
                     "Neither icon or label",
                     "label and shape",
                     "icon but no title or label",
                 ];
-                if (arrKnownErr.includes(txtErr)) { catchBtnError.add(txtErr); return; }
+                if (arrKnownErr.includes(txtErr)) {
+                    catchBtnError.add(txtErr); return;
+                }
                 debugger;
                 containerBtn.textContent = txtErr;
                 containerBtn.style.fontSize = "0.7rem";
@@ -475,6 +481,7 @@ async function doTheTestsInternal(dv) {
             let eltIcon = mkElt("i", undefined, iconName);
             if (modMdcIcons) {
                 class NoIconError extends Error {
+                    /** @param {string} message */
                     constructor(message) {
                         super(message); // (1)
                         this.name = "NoIconError"; // (2)
@@ -520,9 +527,73 @@ async function doTheTestsInternal(dv) {
         divTestIconsRad.style.padding = "3px";
 
         const divTestIconsFontInfo = mkElt("div");
+        modBasic.preventHeightShrink(divTestIconsFontInfo);
         divTestIconsSetup.appendChild(divTestIconsFontInfo);
 
         const modWoffCodepoints = await import("../mdc-icons/woff-codepoints.js");
+
+        /**
+         * @typedef {object} FontIconRec
+         * @property {string} fontIcon
+         * @property {boolean} isSubset
+         * @property {string} [url]
+         * @property {boolean} [isFallback]
+         * @property {string} [error]
+         * @property {object} [woffInfo]
+         */
+
+        /**
+         * @param {string} fontIcon
+         * @return {Promise<FontIconRec>}
+         */
+        async function getFontIconRec(fontIcon) {
+            /** @type {FontIconRec} */
+            const rec = { fontIcon, isSubset: false };
+            switch (fontIcon) {
+                case "Subset":
+                    rec.isSubset = true;
+                    const arrFF = await getLoadedFontUrls();
+                    console.log({ arrFF });
+                    if (arrFF.length > 1) { debugger; }
+                    if (arrFF.length < 1) { debugger; }
+                    const ff0 = arrFF[0];
+                    console.log({ ff0 });
+                    const woff2FileUrl = ff0.fontUrls[0];
+                    console.log({ woff2FileUrl });
+                    const canFetch = await modBasic.canBeFetched(woff2FileUrl);
+                    if (canFetch) {
+                        rec.url = woff2FileUrl;
+                        const info = await modWoffCodepoints.getWoff2Info(rec.url);
+                        rec.woffInfo = info;
+                        // numCodepoints = info.codepoints.length;
+                        // console.log({ divTestIconsFontInfo });
+                        // divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.familyName: ${info.familyName}`));
+                        // divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.codepoints: ${numCodepoints}`));
+
+                        return rec;
+                    }
+                    console.warn(`${fontIcon}: Could not fetch "${woff2FileUrl}"`);
+                    const fallbackUrl = ff0.fontUrls[1];
+                    if (!fallbackUrl) {
+                        const msg = `${fontIcon}: Could not fetch "${woff2FileUrl}" and no fallback`;
+                        console.error(msg);
+                        // debugger;
+                        rec.error = msg;
+                        return rec;
+                    }
+                    rec.isFallback = true;
+                    rec.url = fallbackUrl
+                    return rec;
+                    break;
+                default:
+                    const defaultUrl = "https://fonts.googleapis.com/css2?family=Material+Symbols+"
+                        + fontIcon
+                        // + ":opsz,wght,FILL,GRAD@24,400,0,0&icon_names=adb,clear,close,delete_forever,enhanced_encryption,info_i,menu,p2p,passkey,phone_android,qr_code_2,route,search,shield_with_heart,visibility"
+                        + ":opsz,wght,FILL,GRAD@24,400,0,0";
+                    rec.url = defaultUrl;
+                    return rec;
+            }
+        }
 
         divTestIconsRad.addEventListener("change", async evt => {
             const target = /** @type {HTMLInputElement} */ (evt.target);
@@ -530,67 +601,50 @@ async function doTheTestsInternal(dv) {
             const fontIcon = target.value;
             if (!modMdcIcons) throw Error("!modMdcIcons");
             modMdcIcons.setFontIconCSSvar(fontIcon);
-            // const woff2url = switch (fontIcon) { default: "dumy" }
-            const woff2url = await (/** @param {string} fontIcon */ async function (fontIcon) {
-                switch (fontIcon) {
-                    case "Subset":
-                        const arrFF = await getLoadedFontUrls();
-                        console.log({ arrFF });
-                        if (arrFF.length > 1) { debugger; }
-                        if (arrFF.length < 1) { debugger; }
-                        const ff0 = arrFF[0];
-                        console.log({ ff0 });
-                        const woff2FileUrl = ff0.fontUrls[0];
-                        console.log({ woff2FileUrl });
-                        const respHead = await fetch(woff2FileUrl, { method: "HEAD" });
-                        if (respHead.ok) {
-                            return woff2FileUrl;
-                        }
-                        console.warn(`${fontIcon}: Could not get "${woff2FileUrl}"`);
-                        const fallbackUrl = ff0.fontUrls[1];
-                        if (!fallbackUrl) {
-                            const msg = `${fontIcon}: Could not get "${woff2FileUrl}" and no fallback`;
-                            console.error(msg);
-                            debugger;
-                            throw Error(msg);
-                        }
-                        return fallbackUrl;
-                        break;
-                    default:
-                        return "https://fonts.googleapis.com/css2?family=Material+Symbols+"
-                            + fontIcon
-                            // + ":opsz,wght,FILL,GRAD@24,400,0,0&icon_names=adb,clear,close,delete_forever,enhanced_encryption,info_i,menu,p2p,passkey,phone_android,qr_code_2,route,search,shield_with_heart,visibility"
-                            + ":opsz,wght,FILL,GRAD@24,400,0,0";
-                }
-            })(fontIcon.slice(17));
-            const info = await modWoffCodepoints.getWoff2Info(woff2url);
-            console.log({ divTestIconsFontInfo });
+
+            /** @type {FontIconRec} */
+            const woff2urlRec = await getFontIconRec(fontIcon.slice(17));
+
             divTestIconsFontInfo.textContent = "";
-            divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.familyName: ${info.familyName}`));
-            divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.codepoints: ${info.codepoints.length}`));
+            let numCodepoints = 0;
+            if (woff2urlRec.error == undefined) {
+                // debugger;
+                const url = woff2urlRec.url;
+                if (!(typeof url == "string")) throw Error("not string");
+                const info = await modWoffCodepoints.getWoff2Info(url);
+                numCodepoints = info.codepoints.length;
+                console.log({ divTestIconsFontInfo });
+                divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.familyName: ${info.familyName}`));
+                divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.codepoints: ${numCodepoints}`));
+            } else {
+                // debugger;
+                const divErr = mkElt("div", undefined, woff2urlRec.error);
+                divErr.style.color = "red";
+                divTestIconsFontInfo.appendChild(divErr);
+            }
             divTestIconsFontInfo.scrollIntoView({
                 behavior: "smooth",
                 block: "nearest",
             });
+            /*
             // debugger;
-            const isGlobalFont = info.codepoints.length > 100; // FIX-ME:
+            const isGlobalFont = numCodepoints > 100; // FIX-ME:
             if (!isGlobalFont) {
                 // debugger;
-                const divLocal = mkElt("div", undefined, woff2url);
+                const divLocal = mkElt("div", undefined, woff2urlRec);
                 divTestIconsFontInfo.appendChild(divLocal);
-                const canFetch = await modBasic.canBeFetched(woff2url);
+                const canFetch = await modBasic.canBeFetched(woff2urlRec);
                 if (!canFetch) {
                     divLocal.appendChild(mkElt("div", undefined, "!cantFetch"));
                     divLocal.style.color = "red";
                 }
-                const temp = await modMdcIcons?.getMdcSymbolsInWoff2File(woff2url);
-                console.log({ temp });
-                const temp2 = temp?.replaceAll(",", " ");
-                // divTestIconsFontInfo.appendChild(mkElt("div", undefined, temp2));
-                // debugger;
+                // const temp = await modMdcIcons?.getMdcSymbolsInWoff2File(woff2urlRec);
+                // console.log({ temp });
             }
+            */
             setTimeout(() => {
-                updateAllIcons(isGlobalFont);
+                // console.log(woff2urlRec);
+                updateAllIcons(!woff2urlRec.isSubset);
             }, 20);
         });
 
@@ -611,6 +665,7 @@ async function doTheTestsInternal(dv) {
 
 
         const divTestIconsInfo = mkElt("div");
+        modBasic.preventHeightShrink(divTestIconsInfo);
         detTestIcons?.appendChild(divTestIconsInfo);
         divTestIconsInfo.classList.add("surface-container-highest");
         divTestIconsInfo.style.padding = "1rem";
@@ -792,14 +847,15 @@ async function getLoadedFontUrls() {
     // 3. Loop through all loaded .css files
     for (const sheet of document.styleSheets) {
         // Skip inline <style> tags if you only care about external .css files
-        if (!sheet.href) continue;
+        const cssFile = sheet.href;
+        if (!cssFile) continue;
 
         let rules;
         try {
             rules = sheet.cssRules;
         } catch (e) {
             // Happens only if the .css file is on a different domain without CORS headers
-            console.warn(`Skipped cross-origin stylesheet: ${sheet.href}`);
+            console.warn(`Skipped cross-origin stylesheet: ${cssFile}`);
             continue;
         }
 
@@ -818,14 +874,14 @@ async function getLoadedFontUrls() {
                 if (isLoaded && src) {
                     // Extract URLs and resolve relative paths against the .css file's location
                     const urls = [...src.matchAll(/url\(['"]?([^'")]+)['"]?\)/gi)].map(
-                        (match) => new URL(match[1], sheet.href).href
+                        (match) => new URL(match[1], cssFile).href
                     );
 
                     results.push({
                         family,
                         weight,
                         style,
-                        cssFile: sheet.href,
+                        cssFile,
                         fontUrls: urls,
                     });
                 }
