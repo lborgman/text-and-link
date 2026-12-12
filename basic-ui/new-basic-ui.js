@@ -1074,8 +1074,16 @@ export function closeDialog(dialog) {
 /**** Icons ****/
 /***************/
 
-/** @type {undefined | typeof import("../mdc-icons/mdc-icons.js")} */
-const modMdcIcons = (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
+/** @typedef {undefined | typeof import("../mdc-icons/mdc-icons.js")} ModMdcIcons */
+
+/** @return {Promise<ModMdcIcons>} */
+async function getModMdcIcon() {
+    return (location.hostname == "localhost") ?await import("../mdc-icons/mdc-icons.js") : undefined;
+}
+
+// const modMdcIcons = (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
+/** @type {ModMdcIcons} */
+const modMdcIcons = await getModMdcIcon();
 
 
 const basicUImdcIconStyles = /** @type {const} */ (["Outlined", "Rounded", "Sharp"]);

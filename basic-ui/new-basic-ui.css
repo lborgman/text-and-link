@@ -855,23 +855,10 @@ dl.basic-ui_dl {
 
 
 
-/*
-:root {
-    --font-icon: "Material Symbols Subset";
-}
 
-@font-face {
-    font-family: "Material Symbols Subset";
-    font-style: normal;
-    font-weight: 400;
-    font-display: block;
-    src: url(material-symbols-subset.woff2) format("woff2"),
-        url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-subset.woff2) format("woff2");
-}
-*/
 /* url(https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0) format("woff2") */
 
-/* Copy from beer.css which just a new local .woff2 specifier */
+/* Copied from beer.css which just a new local .woff2 specifier */
 @font-face {
     font-family: "Material Symbols Subset";
     font-style: normal;
@@ -881,7 +868,6 @@ dl.basic-ui_dl {
         /* url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-subset.woff2) format("woff2"); */
 }
 /*
-
 :root {
     --font-icon: "Material Symbols Subset";
 }

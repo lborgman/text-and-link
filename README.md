@@ -17,9 +17,8 @@
 
 This reposity contains two parts:
 
-1. A simple app: [Clean Link](#Clean Link)
-2. [A framework](# A framework for using Beer CSS)
-that might make [Beer CSS](https://www.beercss.com) easier to use.
+1. A simple app: [Clean Link](#clean-link)
+2. [A framework](#a-framework-for-using-beer-css) that might make [Beer CSS](https://www.beercss.com) easier to use.
 
 # Clean Link
 
@@ -69,4 +68,13 @@ On some devices you can send links directly to this app from any other applicati
 
 # A framework for using Beer CSS
 
-This framework consists of a couple of HTML and CSS files.
+This framework consists of a couple of JavaScript and CSS files. All files can be loaded from JsDelivr using links like this:
+> https://cdn.jsdelivr.net/gh/lborgman/text-and-link@main/{path}/{file}
+
+## CSS
+
+### [basic-ui/new-basic-ui.css](https://github.com/lborgman/text-and-link/blob/main/basic-ui/new-basic-ui.css)
+
+This file contains CSS for new-basic-ui.js (some rules you may find opiniated).  It also contains styles that allows you to just write **\<input type="checkbox">**, etc and still get the \<input> styled the Beer CSS way.
+
+## JavaScript
