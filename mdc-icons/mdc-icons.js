@@ -866,3 +866,122 @@ function getSetNeededIcons() {
         .union(setMdcIconsMustHave);
     return setMdcNeeded;
 }
+
+
+/**
+ * @param {string} fontIconFaceName
+ * @return {Promise<FontIconRec>}
+ */
+export async function getFontIconRec(fontIconFaceName) {
+    if (!fontIconFaceName.startsWith("Material Symbols ")) {
+        throw Error(`fontIconName should start with "Material Symbols "`);
+    }
+    const shortName = fontIconFaceName.slice(17);
+    /** @type {FontIconRec} */
+    const rec = { fontIcon: fontIconFaceName, isSubset: false };
+    switch (shortName) {
+        case "Subset":
+            rec.isSubset = true;
+            const arrFF = await getLoadedFontUrls();
+            console.log({ arrFF });
+            if (arrFF.length > 1) { debugger; }
+            if (arrFF.length < 1) { debugger; }
+            const ff0 = arrFF[0];
+            console.log({ ff0 });
+            const woff2FileUrl = ff0.fontUrls[0];
+            console.log({ woff2FileUrl });
+            const modBasic = await import("basic-ui");
+            const canFetch = await modBasic.canBeFetched(woff2FileUrl);
+            if (canFetch) {
+                rec.url = woff2FileUrl;
+                const info = await modWoffCodepoints.getWoff2Info(rec.url);
+                rec.woffInfo = info;
+                return rec;
+            }
+            console.warn(`${fontIconFaceName}: Could not fetch "${woff2FileUrl}"`);
+            const fallbackUrl = ff0.fontUrls[1];
+            if (!fallbackUrl) {
+                const spanError = mkElt("span", undefined, [
+                    `${fontIconFaceName}: Could not fetch `,
+                    mkElt("a", {
+                        href: woff2FileUrl,
+                        style: "text-decoration:underline;"
+                    }, woff2FileUrl),
+                    " and no fallback",
+                ]);
+                console.error(spanError.textContent);
+                rec.error = spanError;
+                return rec;
+            }
+            rec.isFallback = true;
+            rec.url = fallbackUrl
+            return rec;
+            break;
+        default:
+            // const defaultUrl = "https://fonts.googleapis.com/css2?family=Material+Symbols+"
+            const defaultUrl = "https://fonts.googleapis.com/css2?family=" + fontIconFaceName
+                // + ":opsz,wght,FILL,GRAD@24,400,0,0&icon_names=adb,clear,close,delete_forever,enhanced_encryption,info_i,menu,p2p,passkey,phone_android,qr_code_2,route,search,shield_with_heart,visibility"
+                + ":opsz,wght,FILL,GRAD@24,400,0,0";
+            rec.url = defaultUrl;
+            return rec;
+    }
+}
+
+
+async function getLoadedFontUrls() {
+    // 1. Wait for active fonts to finish loading
+    await document.fonts.ready;
+
+    // 2. Collect details of fonts that actually loaded
+    const loadedFonts = [...document.fonts].filter((f) => f.status === 'loaded');
+    const results = [];
+
+    // 3. Loop through all loaded .css files
+    for (const sheet of document.styleSheets) {
+        // Skip inline <style> tags if you only care about external .css files
+        const cssFile = sheet.href;
+        if (!cssFile) continue;
+
+        let rules;
+        try {
+            rules = sheet.cssRules;
+        } catch (e) {
+            // Happens only if the .css file is on a different domain without CORS headers
+            console.warn(`Skipped cross-origin stylesheet: ${cssFile}`);
+            continue;
+        }
+
+        for (const rule of rules) {
+            if (rule instanceof CSSFontFaceRule) {
+                const family = rule.style.getPropertyValue('font-family').replace(/['"]/g, '').trim();
+                const weight = rule.style.getPropertyValue('font-weight') || '400';
+                const style = rule.style.getPropertyValue('font-style') || 'normal';
+                const src = rule.style.getPropertyValue('src');
+
+                // Check if this specific @font-face matches a font in document.fonts
+                const isLoaded = loadedFonts.some(
+                    (f) => f.family.replace(/['"]/g, '').trim() === family
+                );
+
+                if (isLoaded && src) {
+                    // Extract URLs and resolve relative paths against the .css file's location
+                    const urls = [...src.matchAll(/url\(['"]?([^'")]+)['"]?\)/gi)].map(
+                        (match) => new URL(match[1], cssFile).href
+                    );
+
+                    results.push({
+                        family,
+                        weight,
+                        style,
+                        cssFile,
+                        fontUrls: urls,
+                    });
+                }
+            }
+        }
+    }
+
+    return results;
+}
+// Usage
+// getLoadedFontUrls().then(console.log);

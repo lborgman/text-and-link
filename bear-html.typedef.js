@@ -78,3 +78,13 @@
  * @property {string} [name]
  * @property {(value: string) => void} [onInput]
  */
+
+/**
+ * @typedef {object} FontIconRec
+ * @property {string} fontIcon
+ * @property {boolean} isSubset
+ * @property {string} [url]
+ * @property {boolean} [isFallback]
+ * @property {HTMLSpanElement} [error]
+ * @property {object} [woffInfo]
+ */

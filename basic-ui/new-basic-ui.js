@@ -1109,7 +1109,7 @@ export function getMdcIconClass() { return mdcIconsClass; }
 export function mkMdcIcon(iconName) {
     const eltIconBasic = mkElt("i", undefined, iconName);
     if (modMdcIcons) {
-        console.log("mkMdcIcon:", iconName, mdcIconsClass);
+        // console.log("mkMdcIcon:", iconName, mdcIconsClass);
         const eltIconMdc = modMdcIcons.mkMdcIcon(iconName);
         if (eltIconBasic.outerHTML != eltIconMdc.outerHTML) {
             debugger;

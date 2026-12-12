@@ -532,78 +532,18 @@ async function doTheTestsInternal(dv) {
 
         const modWoffCodepoints = await import("../mdc-icons/woff-codepoints.js");
 
-        /**
-         * @typedef {object} FontIconRec
-         * @property {string} fontIcon
-         * @property {boolean} isSubset
-         * @property {string} [url]
-         * @property {boolean} [isFallback]
-         * @property {string} [error]
-         * @property {object} [woffInfo]
-         */
 
-        /**
-         * @param {string} fontIcon
-         * @return {Promise<FontIconRec>}
-         */
-        async function getFontIconRec(fontIcon) {
-            /** @type {FontIconRec} */
-            const rec = { fontIcon, isSubset: false };
-            switch (fontIcon) {
-                case "Subset":
-                    rec.isSubset = true;
-                    const arrFF = await getLoadedFontUrls();
-                    console.log({ arrFF });
-                    if (arrFF.length > 1) { debugger; }
-                    if (arrFF.length < 1) { debugger; }
-                    const ff0 = arrFF[0];
-                    console.log({ ff0 });
-                    const woff2FileUrl = ff0.fontUrls[0];
-                    console.log({ woff2FileUrl });
-                    const canFetch = await modBasic.canBeFetched(woff2FileUrl);
-                    if (canFetch) {
-                        rec.url = woff2FileUrl;
-                        const info = await modWoffCodepoints.getWoff2Info(rec.url);
-                        rec.woffInfo = info;
-                        // numCodepoints = info.codepoints.length;
-                        // console.log({ divTestIconsFontInfo });
-                        // divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.familyName: ${info.familyName}`));
-                        // divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.codepoints: ${numCodepoints}`));
-
-                        return rec;
-                    }
-                    console.warn(`${fontIcon}: Could not fetch "${woff2FileUrl}"`);
-                    const fallbackUrl = ff0.fontUrls[1];
-                    if (!fallbackUrl) {
-                        const msg = `${fontIcon}: Could not fetch "${woff2FileUrl}" and no fallback`;
-                        console.error(msg);
-                        // debugger;
-                        rec.error = msg;
-                        return rec;
-                    }
-                    rec.isFallback = true;
-                    rec.url = fallbackUrl
-                    return rec;
-                    break;
-                default:
-                    const defaultUrl = "https://fonts.googleapis.com/css2?family=Material+Symbols+"
-                        + fontIcon
-                        // + ":opsz,wght,FILL,GRAD@24,400,0,0&icon_names=adb,clear,close,delete_forever,enhanced_encryption,info_i,menu,p2p,passkey,phone_android,qr_code_2,route,search,shield_with_heart,visibility"
-                        + ":opsz,wght,FILL,GRAD@24,400,0,0";
-                    rec.url = defaultUrl;
-                    return rec;
-            }
-        }
 
         divTestIconsRad.addEventListener("change", async evt => {
             const target = /** @type {HTMLInputElement} */ (evt.target);
             console.log("test", target);
-            const fontIcon = target.value;
+            const fontIconName = target.value;
             if (!modMdcIcons) throw Error("!modMdcIcons");
-            modMdcIcons.setFontIconCSSvar(fontIcon);
+            modMdcIcons.setFontIconCSSvar(fontIconName);
 
             /** @type {FontIconRec} */
-            const woff2urlRec = await getFontIconRec(fontIcon.slice(17));
+            // const woff2urlRec = await getFontIconRec(fontIcon.slice(17));
+            const woff2urlRec = await modMdcIcons.getFontIconRec(fontIconName);
 
             divTestIconsFontInfo.textContent = "";
             let numCodepoints = 0;
@@ -648,9 +588,10 @@ async function doTheTestsInternal(dv) {
             }, 20);
         });
 
-        const addRadIconStyle = (fontFace) => {
-            const rad = mkElt("input", { type: "radio", name: "rad-icon-style", value: fontFace });
-            const lbl = mkElt("label", undefined, [rad, fontFace.slice(17)]);
+        /** @param {string} fontFaceName */
+        const addRadIconStyle = (fontFaceName) => {
+            const rad = mkElt("input", { type: "radio", name: "rad-icon-style", value: fontFaceName });
+            const lbl = mkElt("label", undefined, [rad, fontFaceName.slice(17)]);
             lbl.style.marginLeft = "5px";
             divTestIconsRad.appendChild(lbl);
         }
@@ -836,61 +777,8 @@ export function checkSetupDialog() {
     doTheTestsInternal(dv);
 }
 
-async function getLoadedFontUrls() {
-    // 1. Wait for active fonts to finish loading
-    await document.fonts.ready;
 
-    // 2. Collect details of fonts that actually loaded
-    const loadedFonts = [...document.fonts].filter((f) => f.status === 'loaded');
-    const results = [];
 
-    // 3. Loop through all loaded .css files
-    for (const sheet of document.styleSheets) {
-        // Skip inline <style> tags if you only care about external .css files
-        const cssFile = sheet.href;
-        if (!cssFile) continue;
 
-        let rules;
-        try {
-            rules = sheet.cssRules;
-        } catch (e) {
-            // Happens only if the .css file is on a different domain without CORS headers
-            console.warn(`Skipped cross-origin stylesheet: ${cssFile}`);
-            continue;
-        }
 
-        for (const rule of rules) {
-            if (rule instanceof CSSFontFaceRule) {
-                const family = rule.style.getPropertyValue('font-family').replace(/['"]/g, '').trim();
-                const weight = rule.style.getPropertyValue('font-weight') || '400';
-                const style = rule.style.getPropertyValue('font-style') || 'normal';
-                const src = rule.style.getPropertyValue('src');
 
-                // Check if this specific @font-face matches a font in document.fonts
-                const isLoaded = loadedFonts.some(
-                    (f) => f.family.replace(/['"]/g, '').trim() === family
-                );
-
-                if (isLoaded && src) {
-                    // Extract URLs and resolve relative paths against the .css file's location
-                    const urls = [...src.matchAll(/url\(['"]?([^'")]+)['"]?\)/gi)].map(
-                        (match) => new URL(match[1], cssFile).href
-                    );
-
-                    results.push({
-                        family,
-                        weight,
-                        style,
-                        cssFile,
-                        fontUrls: urls,
-                    });
-                }
-            }
-        }
-    }
-
-    return results;
-}
-
-// Usage
-// getLoadedFontUrls().then(console.log);
