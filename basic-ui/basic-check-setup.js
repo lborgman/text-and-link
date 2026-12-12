@@ -647,11 +647,11 @@ async function doTheTestsInternal(dv) {
                 "content_copy",
                 "delete",
                 "done",
-                /*
                 "download",
                 "edit",
                 "error",
                 "favorite",
+                /*
                 "filter_list",
                 "help",
                 "info",

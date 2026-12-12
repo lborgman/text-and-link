@@ -15,6 +15,12 @@
    }
 </style>
 
+This reposity contains two parts:
+
+1. A simple app: [Clean Link](#Clean Link)
+2. [A framework](# A framework for using Beer CSS)
+that might make [Beer CSS](https://www.beercss.com) easier to use.
+
 # Clean Link
 
 The web page __Clean Link__ can remove [click identifiers](https://en.wikipedia.org/wiki/Click_identifier) from a link.
@@ -59,3 +65,8 @@ On some devices you can send links directly to this app from any other applicati
 
    - __Clean Link__ will automatically launch.
    - The shared link will instantly pre-fill, allowing you to copy immediately with the click identifiers removed.
+
+
+# A framework for using Beer CSS
+
+This framework consists of a couple of HTML and CSS files.
