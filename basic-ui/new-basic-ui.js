@@ -1074,11 +1074,12 @@ export function closeDialog(dialog) {
 /**** Icons ****/
 /***************/
 
-/** @typedef {undefined | typeof import("../mdc-icons/mdc-icons.js")} ModMdcIcons */
+/** @typedef {typeof import("../mdc-icons/mdc-icons.js")} ModMdcIcons */
 
 /** @return {Promise<ModMdcIcons>} */
 async function getModMdcIcon() {
-    return (location.hostname == "localhost") ?await import("../mdc-icons/mdc-icons.js") : undefined;
+    // return (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
+    return import("../mdc-icons/mdc-icons.js");
 }
 
 // const modMdcIcons = (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
@@ -1096,9 +1097,18 @@ let mdcIconsClass = "";
 
 /**
  * @param {string[]} [mustHaveIcons]
+ * @param {string} [developerHost]
  */
-export function initBasicUIcollectMdcIcons(mustHaveIcons) {
-    modMdcIcons?.initCollectMdcIcons(mustHaveIcons);
+export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
+    debugger;
+    const isDeveleoperComputer = (location.host == developerHost) || isLocalhost();
+    if (!isDeveleoperComputer) { return; }
+    /** @type {ModMdcIcons} */
+    const modMdcIcons = await getModMdcIcon();
+    const fontIconCssVar = modMdcIcons.getFontIconCSSvar(mustHaveIcons);
+    if (fontIconCssVar == "Material Symbols Subset") {
+        modMdcIcons.initCollectMdcIcons(mustHaveIcons);
+    }
 }
 
 /**
@@ -1389,3 +1399,39 @@ export function preventHeightShrink(element, delay = 100) {
     };
 }
 
+// FIX-ME: Move to Basic-UI.js:
+function isLocalhost() {
+    return Boolean(
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname === '[::1]' // IPv6 loopback
+    );
+}
+function isMobileEmulation() {
+    const ua = navigator.userAgent || '';
+    const platform = navigator.platform || '';
+
+    // 1. Check if the User-Agent claims to be mobile
+    const uaIsMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile/i.test(ua);
+
+    // 2. Check if the system platform reports a desktop OS
+    const platformIsDesktop = /Mac|Win|Linux/i.test(platform);
+
+    // 3. Fallback check for User-Agent Client Hints (modern Chrome/Edge)
+    let chIsDesktop = false;
+
+    /**
+     * @typedef {Object} NavigatorUAData
+     * @property {boolean} mobile
+     * @property {Array<{brand: string, version: string}>} brands
+     */
+    // Tell VS Code that navigator includes this custom definition
+    /** @type {Navigator & { userAgentData?: NavigatorUAData }} */
+    const nav = navigator;
+    if (nav.userAgentData) {
+        chIsDesktop = !nav.userAgentData.mobile;
+    }
+
+    // If UA says mobile but OS says desktop, it's emulated
+    return uaIsMobile && (platformIsDesktop || chIsDesktop);
+}

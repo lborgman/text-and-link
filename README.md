@@ -73,8 +73,30 @@ This framework consists of a couple of JavaScript and CSS files. All files can b
 
 ## CSS
 
+### beer.css
+
+You can load it directly from Beer CSS repository through JsDelivr. It should be loaded before the CSS file below.
+
 ### [basic-ui/new-basic-ui.css](https://github.com/lborgman/text-and-link/blob/main/basic-ui/new-basic-ui.css)
 
-This file contains CSS for new-basic-ui.js (some rules you may find opiniated).  It also contains styles that allows you to just write **\<input type="checkbox">**, etc and still get the \<input> styled the Beer CSS way.
+This file contains CSS for new-basic-ui.js (some rules you may find opiniated).  It overrides some CSS rules from Beer. It also contains CSS rules that allows you to just write **\<input type="checkbox">**, etc and still get the \<input> styled the Beer CSS way.
+
+## --font-icon - select icon source
+
+This CSS variable works exactly like in Beer CSS. (You can set it both from CSS and JavaScript.)
+
+The icons are from Google Material Symbols font. They can have three slightly different forms:
+
+* Material Symbols Outlined (default)
+* Material Symbols Rounded
+* Material Symbols Sharp
+
+To choose between those just set --font-icon to the desired name. (They look pretty much the same so most people do not care. If you happen to care you can fine tune them even more. See the .css files to figure out how.)
+
+When you choose any of those the font will be loaded directly from Google. It is about 1 MB. However there is a fourth value, a smaller file that you can have in your project:
+
+* Material Symbols Subset
+
+If you set this value you will be guided how to create a .woff2 file with the icons you need.
 
 ## JavaScript

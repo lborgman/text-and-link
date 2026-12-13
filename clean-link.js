@@ -26,7 +26,7 @@ const modBeerHtml = await import("bear-html");
 
 // @ts-ignore
 const modBasicUI = /** @type {BasicUiModule} */ (await import("basic-ui"));
-modBasicUI.initBasicUIcollectMdcIcons(["add_link"]);
+modBasicUI.initCollectMdcIcons(["add_link"]);
 
 /**
  * @type {{
@@ -881,8 +881,8 @@ document.querySelectorAll("[popover]").forEach(elt => elt.classList.add(clsDontR
 /////////////////////////
 
 function debugIsMobileEmulation() {
-    if (!isLocalhost()) return false;
-    if (isMobileEmulation()) {
+    if (!modBasicUI.isLocalhost()) return false;
+    if (modBasicUI.isMobileEmulation()) {
         console.log("Mobile emulation detected!");
         return true;
     }
@@ -892,42 +892,6 @@ function debugIsMobileEmulation() {
 
 
 
-// FIX-ME: Move to Basic-UI.js:
-function isLocalhost() {
-    return Boolean(
-        window.location.hostname === 'localhost' ||
-        window.location.hostname === '127.0.0.1' ||
-        window.location.hostname === '[::1]' // IPv6 loopback
-    );
-}
-function isMobileEmulation() {
-    const ua = navigator.userAgent || '';
-    const platform = navigator.platform || '';
-
-    // 1. Check if the User-Agent claims to be mobile
-    const uaIsMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile/i.test(ua);
-
-    // 2. Check if the system platform reports a desktop OS
-    const platformIsDesktop = /Mac|Win|Linux/i.test(platform);
-
-    // 3. Fallback check for User-Agent Client Hints (modern Chrome/Edge)
-    let chIsDesktop = false;
-
-    /**
-     * @typedef {Object} NavigatorUAData
-     * @property {boolean} mobile
-     * @property {Array<{brand: string, version: string}>} brands
-     */
-    // Tell VS Code that navigator includes this custom definition
-    /** @type {Navigator & { userAgentData?: NavigatorUAData }} */
-    const nav = navigator;
-    if (nav.userAgentData) {
-        chIsDesktop = !nav.userAgentData.mobile;
-    }
-
-    // If UA says mobile but OS says desktop, it's emulated
-    return uaIsMobile && (platformIsDesktop || chIsDesktop);
-}
 
 /*
 // I do not think this is needed any more.

@@ -865,20 +865,24 @@ dl.basic-ui_dl {
     font-weight: 400;
     font-display: swap;
     src: url(../mdc-icons/woff2/my-symbols.woff2) format("woff2");
-        /* url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-subset.woff2) format("woff2"); */
+    /* url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-subset.woff2) format("woff2"); */
 }
-/*
+
 :root {
-    --font-icon: "Material Symbols Subset";
+    --font-icon: "Material Symbols Outlined";
 }
+
+/*
 */
 
 
 @keyframes reveal-icons {
-  to { color: inherit; }
+    to {
+        color: inherit;
+    }
 }
 
 html:not(.icons-ready) i {
-  color: transparent;
-  animation: reveal-icons 0s 1.5s forwards;
+    color: transparent;
+    animation: reveal-icons 0s 1.5s forwards;
 }
