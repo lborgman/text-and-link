@@ -9,10 +9,10 @@ const isLocalHost = Boolean(
     window.location.hostname === '[::1]' // IPv6 loopback
 );
 if (!isLocalHost) {
-    const msg = "This file should only be loaded in localhost";
-    console.error(msg);
+    const msg = "This file should perhaps only be loaded in localhost";
+    console.warn(msg);
     debugger;
-    throw Error(msg);
+    // throw Error(msg);
 }
 
 // const myWoff2FileIconFontFamily = "mdc-icons.js MDC Symbols"; // FIX-ME:
