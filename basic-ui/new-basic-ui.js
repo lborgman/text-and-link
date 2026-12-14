@@ -1120,7 +1120,7 @@ export function closeDialog(dialog) {
 /** @typedef {typeof import("../mdc-icons/mdc-icons.js")} ModMdcIcons */
 
 /** @return {Promise<ModMdcIcons>} */
-async function getModMdcIcon() {
+export async function getModMdcIcon() {
     // return (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
     return import("../mdc-icons/mdc-icons.js");
 }

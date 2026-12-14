@@ -7,7 +7,7 @@
 // @ts-ignore
 const modBasic = await import("basic-ui");
 const modBear = await import("bear-html");
-// const modMdcIcons = (location.hostname == "localhost") ? await import("mdc-icons") : undefined;
+const modMdcIcons = await modBasic.getModMdcIcon();
 
 // ---- style text for #basic-ui_debugVisual ----
 const cssDebugVisual = `
@@ -471,7 +471,7 @@ async function doTheTestsInternal(dv) {
     {
         // debugger; // script
         // BeerCSS’s smaller subset (from GitHub) typically includes:
-        const modMdcIcons = (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
+        // const modMdcIcons = (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
 
         /**
          * @param {string} iconName
