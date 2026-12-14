@@ -1106,8 +1106,8 @@ export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
 
     /** @type {ModMdcIcons} */
     const modMdcIcons = await getModMdcIcon();
-    // const fontIconCssVar = modMdcIcons.getFontIconCSSvar();
-    const fontIconCssVar = "Material Symbols Subset";
+    const fontIconCssVar = modMdcIcons.getFontIconCSSvar();
+    // const fontIconCssVar = "Material Symbols Subset";
     const rec = await modMdcIcons.getFontIconRec(fontIconCssVar);
     console.log(rec); // FIX-ME:
     // debugger;
