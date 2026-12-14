@@ -38,30 +38,6 @@ const btnWoff2 = mkElt("button", { id: idBtnWoff2 }, "Woff2: download file!");
 
 showBtnMdcIcons();
 
-/**
- * @param {number} msTimeOut
- * @returns {Promise<boolean>}
- */
-async function onPublicInternet(msTimeOut = 3000) {
-    if (!navigator.onLine) { return false; }
-    const controller = new AbortController();
-    const tmr = setTimeout(() => controller.abort(), msTimeOut);
-    try {
-        await fetch(`https://google.com/nocache=${Date.now()}`, {
-            method: "HEAD",
-            mode: "no-cors",
-            cache: "no-store",
-            signal: controller.signal
-        });
-        // console.log("%cOn public internet", "color:green");
-        return true;
-    } catch {
-        console.log("%cNot on public internet", "color:red;");
-        return false;
-    } finally {
-        clearTimeout(tmr);
-    }
-}
 
 
 const setMdcIconsUsed = new Set();
@@ -103,15 +79,29 @@ const mdcIconRegex = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
  * @throws {Error}
  */
 export async function initCollectMdcIcons(mustHaveIcons = []) {
-    const isIconNameArray = (/** @type {any} */ val) =>
-        Array.isArray(val) && val.every((item) =>
-            typeof item === 'string' && mdcIconRegex.test(item));
-    if (!isIconNameArray(mustHaveIcons)) { throw Error(`mustHaveIcons must be array of icon names`) };
+    if (!Array.isArray(mustHaveIcons)) {
+        throw Error("mustHaveIcons must be an array");
+    }
+    mustHaveIcons.every(item => {
+        if (typeof item != 'string') {
+            const msg = "All items must be strings"
+            console.error(msg, item);
+            throw Error(msg);
+        }
+        if (!isKnownIconName(item)) {
+            throw Error(`"${item}" is not a known icon name`);
+        }
+    });
 
     mustHaveIcons.forEach(icon => {
         setMdcIconsMustHave.add(icon);
     });
+    // const fontIcon = getFontIconCSSvar();
+    // const rec = await getFontIconRec(fontIcon);
+    // console.log(rec); // FIX-ME:
+    return;
 
+    /*
     let strNetworkErr = "";
     const onInternet = await onPublicInternet();
     if (!onInternet) {
@@ -135,6 +125,7 @@ export async function initCollectMdcIcons(mustHaveIcons = []) {
         btnWoff2.style.pointerEvents = "none";
         return;
     }
+    */
 }
 
 const myDir = new URL('./', import.meta.url).href;
@@ -732,12 +723,10 @@ function setIconStyleFromSheets() {
 setIconStyleFromSheets();
 */
 
+/*
 // checkFontIcon();
 function checkFontIcon() {
-    const fontIcon = getComputedStyle(document.documentElement)
-        .getPropertyValue('--font-icon')
-        .trim()
-        .replace(/^["']|["']$/g, '');
+    const fontIcon = getFontIconCSSvar();
     const fontIconGood = "Material Symbols Subset";
     if (fontIcon == fontIconGood) {
         console.log("%c:root --font-icon is ok: ", "color: green; background:black; padding:2px;", fontIcon);
@@ -748,6 +737,7 @@ function checkFontIcon() {
     debugger;
     throw Error(msg);
 }
+*/
 
 
 
@@ -807,7 +797,8 @@ export function getFontIconCSSvar() {
     // return document.documentElement.style.getPropertyValue("--font-icon");
     return getComputedStyle(document.documentElement)
         .getPropertyValue('--font-icon')
-        .trim();
+        .trim()
+        .replace(/^["']|["']$/g, '');
 }
 
 /**
@@ -891,8 +882,9 @@ export async function getFontIconRec(fontIconFaceName) {
             const woff2FileUrl = ff0.fontUrls[0];
             console.log({ woff2FileUrl });
             const modBasic = await import("basic-ui");
+            /** @type {FetchCheckResult} */
             const canFetch = await modBasic.canBeFetched(woff2FileUrl);
-            if (canFetch) {
+            if (canFetch.ok) {
                 rec.url = woff2FileUrl;
                 const info = await modWoffCodepoints.getWoff2Info(rec.url);
                 rec.woffInfo = info;

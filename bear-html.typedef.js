@@ -80,11 +80,36 @@
  */
 
 /**
- * @typedef {object} FontIconRec
+ * @typedef {object} OLDFontIconRec
  * @property {string} fontIcon
  * @property {boolean} isSubset
  * @property {string} [url]
  * @property {boolean} [isFallback]
  * @property {HTMLSpanElement} [error]
  * @property {object} [woffInfo]
+ */
+
+/**
+ * @typedef {Object} FontIconSuccess
+ * @property {string} fontIcon
+ * @property {boolean} isSubset
+ * @property {string} [url]
+ * @property {boolean} [isFallback]
+ * @property {object} [woffInfo]
+ * @property {undefined} [error]
+ */
+/**
+ * @typedef {Object} FontIconError
+ * @property {HTMLSpanElement} error
+ */
+/**
+ * @typedef {FontIconSuccess | FontIconError} FontIconRec
+ */
+
+
+
+/**
+ * @typedef {Object} FetchCheckResult
+ * @property {boolean} ok - `true` if the HTTP status is in the 200–299 range, otherwise `false`.
+ * @property {number} status - The HTTP status code (e.g., 200, 404), or `0` if the request failed/timed out.
  */

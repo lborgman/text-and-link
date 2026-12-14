@@ -996,7 +996,7 @@ export function snackbar(msg, secDur = 4) {
 function showSnackbar(msg, secDur) {
     // console.log("showSnackbar");
     if (secDur > 30) {
-        console.error(`showSnackbar, secDur==${secDur} > 20`);
+        console.error(`showSnackbar, secDur==${secDur} > 30`);
         debugger;
     }
     setTimeout(() => hideSnackbar(), secDur * 1000);
@@ -1100,15 +1100,26 @@ let mdcIconsClass = "";
  * @param {string} [developerHost]
  */
 export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
-    debugger;
+    // debugger;
     const isDeveleoperComputer = (location.host == developerHost) || isLocalhost();
     if (!isDeveleoperComputer) { return; }
+
     /** @type {ModMdcIcons} */
     const modMdcIcons = await getModMdcIcon();
-    const fontIconCssVar = modMdcIcons.getFontIconCSSvar(mustHaveIcons);
-    if (fontIconCssVar == "Material Symbols Subset") {
-        modMdcIcons.initCollectMdcIcons(mustHaveIcons);
-    }
+    // const fontIconCssVar = modMdcIcons.getFontIconCSSvar();
+    const fontIconCssVar = "Material Symbols Subset";
+    const rec = await modMdcIcons.getFontIconRec(fontIconCssVar);
+    console.log(rec); // FIX-ME:
+    // debugger;
+    const displayingIcons = rec.isSubset ? "icons in your subset file" : "all icons";
+    const snack = mkElt("div", undefined, [
+        mkElt("div", undefined, `Collecting used icons`),
+        mkElt("div", undefined, `- displaying ${displayingIcons}`),
+    ]);
+    setTimeout(() => {
+        snackbar(snack, 20);
+    }, 2000);
+    modMdcIcons.initCollectMdcIcons(mustHaveIcons);
 }
 
 /**
@@ -1314,11 +1325,40 @@ export async function dialogFontIcon() {
 
 
 /**
- * Check if url can be fetched, falling back to GET if HEAD is not allowed.
- * @param {string} url
- * @returns {Promise<boolean>}
+ * Checks whether a given URL is reachable within a timeout and returns its status.
+ * Attempts a `HEAD` request first, falling back to an aborted `GET` request
+ * if the server responds with `405 Method Not Allowed`.
+ *
+ * @param {string | URL} url - The target URL to check.
+ * @param {number} [msTimeout=5000] - Maximum time in milliseconds to wait before aborting.
+ * @returns {Promise<FetchCheckResult>} Resolves to an object containing `ok` and `status`.
  */
-export async function canBeFetched(url) {
+export async function canBeFetched(url, msTimeout = 5000) {
+    try {
+        const timeoutSignal = AbortSignal.timeout(msTimeout);
+        const headResp = await fetch(url, { 
+            method: "HEAD",
+            signal: timeoutSignal
+        });
+
+        if (headResp.status === 405) {
+            const abortController = new AbortController();
+            const getResp = await fetch(url, {
+                method: "GET",
+                signal: AbortSignal.any([timeoutSignal, abortController.signal])
+            });
+
+            abortController.abort();
+            return { ok: getResp.ok, status: getResp.status };
+        }
+
+        return { ok: headResp.ok, status: headResp.status };
+    } catch {
+        return { ok: false, status: 0 };
+    }
+}
+
+export async function OLDcanBeFetched(url) {
     try {
         const headResp = await fetch(url, { method: "HEAD" });
 
@@ -1434,4 +1474,33 @@ function isMobileEmulation() {
 
     // If UA says mobile but OS says desktop, it's emulated
     return uaIsMobile && (platformIsDesktop || chIsDesktop);
+}
+
+
+
+/**
+ * @param {number} msTimeOut
+ * @returns {Promise<boolean>}
+ */
+export async function onPublicInternet(msTimeOut = 3000) {
+    // canBeFetched
+    if (!navigator.onLine) { return false; }
+    const controller = new AbortController();
+    const tmr = setTimeout(() => controller.abort(), msTimeOut);
+    try {
+        await fetch(`https://google.com/nocache=${Date.now()}`, {
+            method: "HEAD",
+            mode: "no-cors",
+            cache: "no-store",
+            signal: controller.signal
+        });
+        // console.log("%cOn public internet", "color:green");
+        return true;
+    } catch {
+        console.log("%cNot on public internet", "color:red;");
+        return false;
+    } finally {
+        // This will actually run despite the "return" statements.
+        clearTimeout(tmr);
+    }
 }
