@@ -738,6 +738,7 @@ div.tabs-panels>div {
 #button-woff2-symbols::backdrop {
     /* Note: the remaning % is transparent: */
     background-color: color-mix(in oklab, blue 20%, gray 30%);
+    /* background-color: red !important; */
     backdrop-filter: blur(1.0px);
 }
 

@@ -989,17 +989,60 @@ export function snackbar(msg, secDur = 4) {
     showSnackbar(msg, secDur);
 }
 
+/** @typedef {Promise<number>} PromHideSnackbar*/
+/** @type {PromHideSnackbar|undefined} */
+let promHideSnackbar;
+/**
+ * @param {number} secDur
+ * @return {PromHideSnackbar}
+ */
+async function mkPromHideSnackbar(secDur) {
+    console.log("mkPromHideSnackbar:", secDur)
+    // debugger;
+    promHideSnackbar = new Promise(resolve => {
+        function ready() {
+            console.log("mkPromHideSnackbar: ready", secDur)
+            hideSnackbar();
+            resolve(secDur);
+        }
+        // debugger;
+        setTimeout(ready, secDur * 1000);
+    });
+    return promHideSnackbar;
+}
+
+/** * @param {number} sec * @returns */
+export function waitSeconds(sec) {
+    // console.log("start wait", sec)
+    return new Promise(resolve => {
+        function ready() {
+            // console.log("ready wait", sec)
+            resolve(sec);
+        }
+        setTimeout(ready, sec * 1000);
+    })
+}
+
 /**
  * @param {string|HTMLDivElement} msg
  * @param {number} secDur
  */
-function showSnackbar(msg, secDur) {
-    // console.log("showSnackbar");
+async function showSnackbar(msg, secDur) {
+    console.warn("%cshowSnackbar", "color:red;", secDur, msg);
+    const prevSnackbar = await promHideSnackbar;
+    console.log("%cprevSnackbar result", "color:green;", prevSnackbar);
     if (secDur > 30) {
         console.error(`showSnackbar, secDur==${secDur} > 30`);
         debugger;
     }
-    setTimeout(() => hideSnackbar(), secDur * 1000);
+    /*
+    setTimeout(() => {
+        console.log("%chideSnackbar:", "color:red;", secDur, msg);
+        // debugger;
+        hideSnackbar();
+    }, secDur * 1000);
+    */
+    mkPromHideSnackbar(secDur);
     const snackbar = getEltSnackbar();
     snackbar.textContent = "";
     const eltMsg = (typeof msg == "string") ? mkElt("div", undefined, msg) : msg;
@@ -1117,7 +1160,7 @@ export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
         mkElt("div", undefined, `- displaying ${displayingIcons}`),
     ]);
     setTimeout(() => {
-        snackbar(snack, 20);
+        snackbar(snack, 10);
     }, 2000);
     modMdcIcons.initCollectMdcIcons(mustHaveIcons);
 }
@@ -1336,7 +1379,7 @@ export async function dialogFontIcon() {
 export async function canBeFetched(url, msTimeout = 5000) {
     try {
         const timeoutSignal = AbortSignal.timeout(msTimeout);
-        const headResp = await fetch(url, { 
+        const headResp = await fetch(url, {
             method: "HEAD",
             signal: timeoutSignal
         });

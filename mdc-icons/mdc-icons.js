@@ -36,16 +36,16 @@ let mdcIconsClass = "";
 const idBtnWoff2 = "button-woff2-symbols";
 const btnWoff2 = mkElt("button", { id: idBtnWoff2 }, "Woff2: download file!");
 
-showBtnMdcIcons();
+// showBtnMdcIcons();
 
 
 
 const setMdcIconsUsed = new Set();
 const setMdcIconsMustHave = new Set();
 const setMdcIconsAlways = new Set();
-// let setMdcNeeded = new Set();
-// setMdcIconsUsed.add("edit_off"); // FIX-ME: Do I still need this?
-// addToUsed("edit_off"); // FIX-ME: Do I still need this?
+
+setMdcIconsAlways.add("edit_off"); // FIX-ME: Do I still need this?
+
 /**
  * @param {string} iconName 
  * @throws {Error}
@@ -99,6 +99,8 @@ export async function initCollectMdcIcons(mustHaveIcons = []) {
     // const fontIcon = getFontIconCSSvar();
     // const rec = await getFontIconRec(fontIcon);
     // console.log(rec); // FIX-ME:
+
+    showBtnMdcIcons();
     return;
 
     /*
@@ -420,8 +422,6 @@ export async function getMdcSymbolsInWoff2File(woffUrl) {
 
 function showBtnMdcIcons() {
 
-
-
     /////// Make it easy to dismiss the "Get new Woff2"-button:
 
     // 1. Set to manual to prevent native browser engine flashes
@@ -459,11 +459,12 @@ function showBtnMdcIcons() {
     document.addEventListener('keydown', escapeKeyListener, true);
 
 
-
+    // Thise must be here (not in the CSS file):
     btnWoff2.style.inset = "auto";
     btnWoff2.style.margin = "0";
     btnWoff2.style.bottom = "15px";
     btnWoff2.style.right = "15px";
+
     btnWoff2.addEventListener("click",
         /** @param {MouseEvent} evt */
         evt => {
