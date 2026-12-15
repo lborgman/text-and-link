@@ -33,8 +33,12 @@ const mkElt = window["mkElt"];
  *   ) => CustomElementConstructor
  * }}
  */
-const modCustElts = await import("./custom-elts-helpers.js");
 // const modCustElts = await import("./custom-elts-helpers.js");
+// const u = new URL("./custom-elts-helpers.js", import.meta.url);
+// const modCustElts = await import(u.href);
+const modCustElts = await import(
+    (new URL("./custom-elts-helpers.js", import.meta.url))
+        .href);
 
 class BearSliderElement extends modCustElts.withSafeInit(HTMLInputElement) {
     onVisibleInit() {

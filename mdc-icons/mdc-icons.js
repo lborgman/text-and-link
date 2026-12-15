@@ -385,13 +385,17 @@ async function checkWoff2icons(action) {
  * @returns {Promise<string|undefined>}
  */
 export async function getMdcSymbolsInWoff2File(woffUrl) {
-    const modWoffCodepoints = await import("./woff-codepoints.js");
-    // debugger;
+    // const modWoffCodepoints = await import("./woff-codepoints.js");
+    const u = new URL("./woff-codepoints.js", import.meta.url);
+    const modWoffCodepoints = await import(u.href);
+    debugger;
     const objWoff2Info = await modWoffCodepoints.getWoff2Info(woffUrl);
     const codepoints = objWoff2Info.codepoints;
     if (codepoints.length == 0) return;
 
-    const modWoff2MdcSymbols = await import("./woff2-mdc-symbols.js");
+    // const modWoff2MdcSymbols = await import("./woff2-mdc-symbols.js");
+    const u2 = new URL("./woff-mdc-symbols.js", import.meta.url);
+    const modWoff2MdcSymbols = await import(u2.href);
     /** @type {Record<string,string>} */
     const codepointToName = await modWoff2MdcSymbols.fetchGoogleSymbolNameMap(mdcIconStyle);
     if (!codepointToName) return;
@@ -832,7 +836,9 @@ export async function getFontIconRec(fontIconFaceName) {
             const canFetch = await modBasic.canBeFetched(woff2FileUrl);
             if (canFetch.ok) {
                 rec.url = woff2FileUrl;
-                const modWoffCodepoints = await import("./woff-codepoints.js");
+                // const modWoffCodepoints = await import("./woff-codepoints.js");
+                const u = new URL("./woff-codepoints.js", import.meta.url);
+                const modWoffCodepoints = await import(u.href);
                 const info = await modWoffCodepoints.getWoff2Info(rec.url);
                 rec.woffInfo = info;
                 return rec;

@@ -10,6 +10,14 @@ if (document.currentScript) throw Error("import .currentScript"); // is module
 /** @type {{ [url: string]: Promise<Woff2Info> | undefined }} */
 const promCodePoints = {};
 
+class NotFoundError extends Error {
+    /** @param {string} message */
+    constructor(message) {
+        super(message);
+        this.name = "NotFoundError";
+    }
+}
+
 /**
  * @param {string} woffUrl 
  * @returns {Promise<Woff2Info>}
@@ -30,7 +38,7 @@ export function getWoff2Info(woffUrl) {
 /**
  * @param {string} possibleWoffUrl
  * @returns {Promise<Woff2Info>}
- * @throws {Error}
+ * @throws {NotFoundError}
  */
 async function fontkitGetWoff2Info(possibleWoffUrl) {
     console.warn("%cfontkitGetWoff2Info", "font-size:18px;", possibleWoffUrl);
@@ -39,12 +47,16 @@ async function fontkitGetWoff2Info(possibleWoffUrl) {
     try {
         response = await fetch(woffUrl);
     } catch (err) {
+        console.log(response);
+        debugger;
         console.error(woffUrl, err);
         throw err;
+        // return { error: String(err) }
     }
     if (!response.ok) {
         if (response.status == 404) {
-            throw Error(`Could not find "${woffUrl}"`);
+            // throw Error(`Could not find "${woffUrl}"`);
+            throw new NotFoundError(`Could not find "${woffUrl}"`);
         }
     }
     const arrayBuffer = await response.arrayBuffer();

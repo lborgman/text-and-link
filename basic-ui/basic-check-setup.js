@@ -530,7 +530,9 @@ async function doTheTestsInternal(dv) {
         modBasic.preventHeightShrink(divTestIconsFontInfo);
         divTestIconsSetup.appendChild(divTestIconsFontInfo);
 
-        const modWoffCodepoints = await import("../mdc-icons/woff-codepoints.js");
+        // const modWoffCodepoints = await import("../mdc-icons/woff-codepoints.js");
+        const u = new URL("../mdc-icons/woff-codepoints.js", import.meta.url);
+        const modWoffCodepoints = await import(u.href);
 
 
 
