@@ -101,6 +101,11 @@
 /**
  * @typedef {Object} FontIconError
  * @property {HTMLSpanElement} error
+ * @property {string} fontIcon
+ * @property {boolean} isSubset
+ * @property {string} [url]
+ * @property {boolean} [isFallback]
+ * @property {object} [woffInfo]
  */
 /**
  * @typedef {FontIconSuccess | FontIconError} FontIconRec

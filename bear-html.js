@@ -42,7 +42,7 @@ class BearSliderElement extends modCustElts.withSafeInit(HTMLInputElement) {
         updateRange(inp);
     }
 }
-class BearTabs extends modCustElts.withSafeInit(HTMLDivElement) {
+export class BearTabs extends modCustElts.withSafeInit(HTMLDivElement) {
     // Each <bear-tabs> instance gets its own isolated timer
     #debouncedUpdateLeftRight = createDebounce(() => {
         console.log("updateLeftRight(this);");

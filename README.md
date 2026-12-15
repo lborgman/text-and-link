@@ -1,5 +1,6 @@
+# Clean Link & helpers
+
 <style>
-   header h1 { display: none !important; }
    figure {
     margin-left: 20px;
     max-width: 337px;
@@ -15,34 +16,22 @@
    }
 </style>
 
+
 This reposity contains two parts:
 
 1. A simple app: [Clean Link](#clean-link)
-2. [A framework](#a-framework-for-using-beer-css) that might make [Beer CSS](https://www.beercss.com) easier to use.
+2. [A framework](#a-framework-for-using-beer-css) that might make [Beer CSS](https://www.beercss.com) easier to use. (This is used by Clean Link.)
 
-# Clean Link
+## Clean Link
 
 The web page __Clean Link__ can remove [click identifiers](https://en.wikipedia.org/wiki/Click_identifier) from a link.
 Just enter the link that may contain click identifier and immediately get a cleaned and much shorter link that you can copy and use on social media etc:
-
-<!-- Final high-performance tag for your above-the-fold screenshot -->
-<figure>
-<img
-  src="./screenshot2.webp"
-  alt="App interface screenshot"
-  width="240"
-  height="340"
-  fetchpriority="low"
-  decoding="async"
-/>
-<figcaption>Screenshot, share target</figcaption>
-</figure>
 
 To use __Clean Link__ open this web page:
 * [https://lborgman.github.io/text-and-link/text-and-link.html](https://lborgman.github.io/text-and-link/text-and-link.html)
 (in your web browser, not inside the social media where you might be reading this information page).
 
-## Share target
+### Share target
 
 On some devices you can send links directly to this app from any other application on your device using your system's native share.  (Currently this only works well on __Android devices/mobiles__.)
 
@@ -65,38 +54,54 @@ On some devices you can send links directly to this app from any other applicati
    - __Clean Link__ will automatically launch.
    - The shared link will instantly pre-fill, allowing you to copy immediately with the click identifiers removed.
 
+<!-- Final high-performance tag for your above-the-fold screenshot -->
+<figure>
+<img
+  src="./screenshot2.webp"
+  alt="App interface screenshot"
+  width="240"
+  height="340"
+  fetchpriority="low"
+  decoding="async"
+/>
+<figcaption>Screenshot, share target</figcaption>
+</figure>
 
-# A framework for using Beer CSS
+
+
+## A framework for using Beer CSS
 
 This framework consists of a couple of JavaScript and CSS files. All files can be loaded from JsDelivr using links like this:
 > https://cdn.jsdelivr.net/gh/lborgman/text-and-link@main/{path}/{file}
 
-## CSS
+### CSS
 
-### beer.css
+#### beer.css
 
 You can load it directly from Beer CSS repository through JsDelivr. It should be loaded before the CSS file below.
 
-### [basic-ui/new-basic-ui.css](https://github.com/lborgman/text-and-link/blob/main/basic-ui/new-basic-ui.css)
+#### [basic-ui/new-basic-ui.css](https://github.com/lborgman/text-and-link/blob/main/basic-ui/new-basic-ui.css)
 
-This file contains CSS for new-basic-ui.js (some rules you may find opiniated).  It overrides some CSS rules from Beer. It also contains CSS rules that allows you to just write **\<input type="checkbox">**, etc and still get the \<input> styled the Beer CSS way.
+This file contains CSS for _new-basic-ui.js_. (You may perhaps find some rules opiniated. You can override them yourself.)  It overrides some CSS rules from Beer. It also contains CSS rules that allows you to just write **\<input type="checkbox">**, etc and still get the \<input> styled the Beer CSS way.
 
-## --font-icon - select icon source
+### --font-icon - select icon font source
 
-This CSS variable works exactly like in Beer CSS. (You can set it both from CSS and JavaScript.)
+(This CSS variable is inherited from Beer CSS.)
 
-The icons are from Google Material Symbols font. They can have three slightly different forms:
+The icons used here are from Google Material Symbols font. They can have three slightly different forms:
 
 * Material Symbols Outlined (default)
 * Material Symbols Rounded
 * Material Symbols Sharp
 
-To choose between those just set --font-icon to the desired name. (They look pretty much the same so most people do not care. If you happen to care you can fine tune them even more. See the .css files to figure out how.)
+They look pretty much the same so most people do not care. If you happen to care you can fine tune them even more. See the .css files to figure out how.
+
+To choose between those just set --font-icon to the desired name.  (You can set it both from CSS and JavaScript.)
 
 When you choose any of those the font will be loaded directly from Google. It is about 1 MB. However there is a fourth value, a smaller file that you can have in your project:
 
 * Material Symbols Subset
 
-If you set this value you will be guided how to create a .woff2 file with the icons you need.
+If you set --font-icon to this value you will be guided how to create a .woff2 file with the icons you need.
 
-## JavaScript
+### JavaScript

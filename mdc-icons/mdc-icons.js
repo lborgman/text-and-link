@@ -1,20 +1,5 @@
 // @ts-check
 
-// ts-ignore
-// const mkElt = window["mkElt"];
-
-const isLocalHost = Boolean(
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1' ||
-    window.location.hostname === '[::1]' // IPv6 loopback
-);
-if (!isLocalHost) {
-    const msg = "This file should perhaps only be loaded in localhost";
-    console.warn(msg);
-    debugger;
-    // throw Error(msg);
-}
-
 // const myWoff2FileIconFontFamily = "mdc-icons.js MDC Symbols"; // FIX-ME:
 const myWoff2FileIconFontFamily = "Material Symbols Subset"; // FIX-ME:
 
@@ -703,48 +688,8 @@ function isWoff2Link(eltLink) {
     return found;
 }
 
-/*
-This is not how it is done...
-function setIconStyleFromSheets() {
-    const linkedSheets = document.querySelectorAll("link[rel=stylesheet]");
-    let first, firstSymbolStyle, n = 0;
-    for (const elt of linkedSheets) {
-        if (!(elt instanceof HTMLLinkElement)) throw Error("Not HTMLLinkElement");
-        const symbolStyle = isGoogleSymbolsLink(elt) || isWoff2Link(elt);
-        if (symbolStyle) {
-            console.log("LINKED SHEET", symbolStyle, elt);
-            first = first || elt;
-            firstSymbolStyle = firstSymbolStyle || symbolStyle;
-            n++;
-        }
-    }
-    console.log(n, "first", firstSymbolStyle, first);
-    mdcIconsClass = "Outlined"; // FIX-ME;
-}
-setIconStyleFromSheets();
-*/
-
-/*
-// checkFontIcon();
-function checkFontIcon() {
-    const fontIcon = getFontIconCSSvar();
-    const fontIconGood = "Material Symbols Subset";
-    if (fontIcon == fontIconGood) {
-        console.log("%c:root --font-icon is ok: ", "color: green; background:black; padding:2px;", fontIcon);
-        return;
-    }
-    const msg = `:root --font-icon:"${fontIcon}", should be "${fontIconGood}"`;
-    console.error(msg);
-    debugger;
-    throw Error(msg);
-}
-*/
 
 
-
-// const subsetUrl = "../mdc-icons/woff2/my-symbols.woff2";
-// const subsetUrl = urlMyWoff2File;
-// if (confirm("set my font-face")) { setFontIconFamily(urlMyWoff2File); }
 
 export function getMyWoff2FileFontFamily() {
     return myWoff2FileIconFontFamily;
@@ -795,7 +740,6 @@ export function setFontIconCSSvar(fontFamily) {
 }
 /** @returns {string} */
 export function getFontIconCSSvar() {
-    // return document.documentElement.style.getPropertyValue("--font-icon");
     return getComputedStyle(document.documentElement)
         .getPropertyValue('--font-icon')
         .trim()
@@ -869,7 +813,7 @@ export async function getFontIconRec(fontIconFaceName) {
         throw Error(`fontIconName should start with "Material Symbols "`);
     }
     const shortName = fontIconFaceName.slice(17);
-    /** @type {FontIconRec} */
+    /** @type {FontIconSuccess} */
     const rec = { fontIcon: fontIconFaceName, isSubset: false };
     switch (shortName) {
         case "Subset":
@@ -882,11 +826,13 @@ export async function getFontIconRec(fontIconFaceName) {
             console.log({ ff0 });
             const woff2FileUrl = ff0.fontUrls[0];
             console.log({ woff2FileUrl });
+            // @ts-ignore
             const modBasic = await import("basic-ui");
             /** @type {FetchCheckResult} */
             const canFetch = await modBasic.canBeFetched(woff2FileUrl);
             if (canFetch.ok) {
                 rec.url = woff2FileUrl;
+                const modWoffCodepoints = await import("./woff-codepoints.js");
                 const info = await modWoffCodepoints.getWoff2Info(rec.url);
                 rec.woffInfo = info;
                 return rec;
@@ -903,8 +849,11 @@ export async function getFontIconRec(fontIconFaceName) {
                     " and no fallback",
                 ]);
                 console.error(spanError.textContent);
-                rec.error = spanError;
-                return rec;
+                return {
+                    fontIcon: rec.fontIcon,
+                    isSubset: rec.isSubset,
+                    error: spanError
+                };
             }
             rec.isFallback = true;
             rec.url = fallbackUrl
