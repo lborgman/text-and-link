@@ -1023,7 +1023,9 @@ export function createButton({
 } = {}) {
     if (icon && !(title || label)) {
         const msg = "icon but no title or label";
-        throw Error(msg);
+        // throw Error(msg);
+        console.error(msg);
+        title = msg;
     }
     if (title == undefined && label == undefined) {
         const msg = "Neither title or label";
