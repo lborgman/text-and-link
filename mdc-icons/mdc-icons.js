@@ -600,22 +600,22 @@ async function OLDgetMaterialSymbolNames() {
  * @returns {Promise<Set<string>>} A promise resolving to a Set of snake_case symbol names.
  */
 async function getMaterialSymbolNames() {
-  const protocol = 'https:';
-  const host = ['raw', 'githubusercontent', 'com'].join('.');
-  const path = 'google/material-design-icons/master/variablefont/MaterialSymbolsOutlined%5BFILL%2CGRAD%2Copsz%2Cwght%5D.codepoints';
+    const protocol = 'https:';
+    const host = ['raw', 'githubusercontent', 'com'].join('.');
+    const path = 'google/material-design-icons/master/variablefont/MaterialSymbolsOutlined%5BFILL%2CGRAD%2Copsz%2Cwght%5D.codepoints';
 
-  const response = await fetch(`${protocol}//${host}/${path}`);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch Material Symbols: ${response.status} ${response.statusText}`);
-  }
+    const response = await fetch(`${protocol}//${host}/${path}`);
+    if (!response.ok) {
+        throw new Error(`Failed to fetch Material Symbols: ${response.status} ${response.statusText}`);
+    }
 
-  const text = await response.text();
-  const names = text
-    .trim()
-    .split('\n')
-    .map(line => line.split(' ')[0]);
+    const text = await response.text();
+    const names = text
+        .trim()
+        .split('\n')
+        .map(line => line.split(' ')[0]);
 
-  return new Set(names);
+    return new Set(names);
 }
 
 
@@ -886,7 +886,35 @@ export async function getFontIconRec(fontIconFaceName) {
             const arrFF = await getLoadedFontUrls();
             console.log({ arrFF });
             if (arrFF.length > 1) { debugger; }
-            if (arrFF.length < 1) { debugger; }
+            if (arrFF.length < 1) {
+                debugger;
+                const urls = getIconFontUrls(fontIconFaceName);
+                console.log(urls);
+                if (urls.length == 0) {
+                    debugger;
+                }
+                const u0 = urls[0];
+                const u = new URL(u0);
+                if (u.host == location.host) {
+                    debugger;
+                    // const msg = `Can't find "${u0}"`;
+                    const spanError = mkElt("span", undefined, [
+                        `${fontIconFaceName}: Could not fetch `,
+                        mkElt("a", {
+                            href: u0,
+                            style: "text-decoration:underline;"
+                        }, u0),
+                        " and no fallback",
+                    ]);
+
+                    return {
+                        fontIcon: rec.fontIcon,
+                        isSubset: true,
+                        error: spanError
+                    };
+                }
+                debugger;
+            }
             const ff0 = arrFF[0];
             console.log({ ff0 });
             const woff2FileUrl = ff0.fontUrls[0];
@@ -994,3 +1022,38 @@ async function getLoadedFontUrls() {
 }
 // Usage
 // getLoadedFontUrls().then(console.log);
+
+
+/**
+ * Finds all resolved font URLs declared for a given @font-face family name.
+ *
+ * @param {string} familyName
+ * @returns {string[]}
+ */
+function getIconFontUrls(familyName) {
+    const urls = [];
+
+    for (const sheet of document.styleSheets) {
+        let rules;
+        try {
+            rules = sheet.cssRules; // Skip cross-origin stylesheets
+        } catch {
+            continue;
+        }
+
+        for (const rule of rules) {
+            if (rule instanceof CSSFontFaceRule) {
+                const family = rule.style.getPropertyValue('font-family').replaceAll(/['"]/g, '').trim();
+                if (family === familyName) {
+                    const src = rule.style.getPropertyValue('src');
+                    for (const match of src.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) {
+                        urls.push(new URL(match[1], sheet.href || document.baseURI).href);
+                    }
+                }
+            }
+        }
+    }
+
+    return urls;
+}
+
