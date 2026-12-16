@@ -624,7 +624,8 @@ async function getMaterialSymbolNames() {
 
 /** @type {Set<string>} */
 const setKnownIconNames = await getMaterialSymbolNames();
-console.log("setKnownIconNames.size:", setKnownIconNames.size);
+const hasBookmarkHeart = setKnownIconNames.has("bookmark_heart");
+console.log("setKnownIconNames.size:", setKnownIconNames.size, { hasBookmarkHear: hasBookmarkHeart });
 // const knowsHome = await isKnownIconName("home");
 // console.log("knowsHome:", knowsHome);
 
