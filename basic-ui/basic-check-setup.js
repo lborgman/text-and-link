@@ -599,7 +599,7 @@ async function doTheTestsInternal(dv) {
         }
         // --font-icon
         const fontFaces = [
-            "Material Symbols Subset",
+            "Material Symbols Basic-UI Subset",
             "Material Symbols Outlined",
             "Material Symbols Rounded",
             "Material Symbols Sharp",

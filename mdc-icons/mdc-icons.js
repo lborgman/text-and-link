@@ -553,9 +553,10 @@ async function getIconsInMyWoffFile() {
 
 
 
-/** @typedef {Record<string, string>} CodePoints */
+/* @typedef {Record<string, string>} CodePoints */
 
-/** @returns {Promise<CodePoints>} */
+/* @returns {Promise<CodePoints>} */
+/*
 async function getCodepointsRecords() {
     const response = await fetch('https://cdn.jsdelivr.net/npm/material-icons@latest/iconfont/codepoints.json');
     // console.log("after fetch");
@@ -564,9 +565,66 @@ async function getCodepointsRecords() {
     // debugger;
     return codepoints;
 }
+*/
 
-/** @type {CodePoints} */
-const codepoints = await getCodepointsRecords();
+/*
+ * Fetches all valid Google Material Symbols icon names from the CDN.
+ *
+ * @returns {Promise<Set<string>>} A promise resolving to a Set of snake_case symbol names.
+ */
+/*
+async function OLDgetMaterialSymbolNames() {
+    const protocol = 'https:';
+    const host = 'https://githubusercontent.com';
+    const path = 'google/material-design-icons/master/variablefont/MaterialSymbolsOutlined%5BFILL%2CGRAD%2Copsz%2Cwght%5D.codepoints';
+
+    const response = await fetch(protocol + '//' + host + '/' + path);
+    if (!response.ok) {
+        throw new Error(`Failed to fetch Material Symbols: ${response.status} ${response.statusText}`);
+    }
+
+    const text = await response.text();
+    const names = text
+        .trim()
+        .split('\n')
+        .map(line => line.split(' ')[0]);
+
+    return new Set(names);
+}
+*/
+
+
+/**
+ * Fetches all valid Google Material Symbols icon names from GitHub.
+ *
+ * @returns {Promise<Set<string>>} A promise resolving to a Set of snake_case symbol names.
+ */
+async function getMaterialSymbolNames() {
+  const protocol = 'https:';
+  const host = ['raw', 'githubusercontent', 'com'].join('.');
+  const path = 'google/material-design-icons/master/variablefont/MaterialSymbolsOutlined%5BFILL%2CGRAD%2Copsz%2Cwght%5D.codepoints';
+
+  const response = await fetch(`${protocol}//${host}/${path}`);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch Material Symbols: ${response.status} ${response.statusText}`);
+  }
+
+  const text = await response.text();
+  const names = text
+    .trim()
+    .split('\n')
+    .map(line => line.split(' ')[0]);
+
+  return new Set(names);
+}
+
+
+/* @type {CodePoints} */
+// const codepointsRecs = await getCodepointsRecords();
+
+/** @type {Set<string>} */
+const setKnownIconNames = await getMaterialSymbolNames();
+console.log("setKnownIconNames.size:", setKnownIconNames.size);
 // const knowsHome = await isKnownIconName("home");
 // console.log("knowsHome:", knowsHome);
 
@@ -580,7 +638,9 @@ export async function isKnownIconName(iconName) {
     // const codepoints = await response.json();
     // console.log("after response");
     // return Object.prototype.hasOwnProperty.call(codepoints, iconName);
-    return codepoints[iconName] != undefined
+
+    // return codepointsRecs[iconName] != undefined
+    return setKnownIconNames.has(iconName);
 }
 
 /**
@@ -725,6 +785,7 @@ async function setFontIconFamily(subsetUrl) {
 
 const knownIconFamilies = [
     "Material Symbols Subset",
+    "Material Symbols Basic-UI Subset",
     "Material Symbols Outlined",
     "Material Symbols Rounded",
     "Material Symbols Sharp",
@@ -820,7 +881,7 @@ export async function getFontIconRec(fontIconFaceName) {
     /** @type {FontIconSuccess} */
     const rec = { fontIcon: fontIconFaceName, isSubset: false };
     switch (shortName) {
-        case "Subset":
+        case "Basic-UI Subset":
             rec.isSubset = true;
             const arrFF = await getLoadedFontUrls();
             console.log({ arrFF });

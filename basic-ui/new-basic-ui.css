@@ -861,7 +861,7 @@ dl.basic-ui_dl {
 
 /* Copied from beer.css which just a new local .woff2 specifier */
 @font-face {
-    font-family: "Material Symbols Subset";
+    font-family: "Material Symbols Basic-UI Subset";
     font-style: normal;
     font-weight: 400;
     font-display: swap;

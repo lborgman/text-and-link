@@ -88,20 +88,34 @@ This file contains CSS for _new-basic-ui.js_. (You may perhaps find some rules o
 
 (This CSS variable is inherited from Beer CSS.)
 
-The icons used here are from Google Material Symbols font. They can have three slightly different forms:
+The icons used here are from Google Material Symbols font. They can have three slightly different forms. Beer CSS defines these:
 
 * Material Symbols Outlined (default)
 * Material Symbols Rounded
 * Material Symbols Sharp
+* Material Symbols Subset (smaller, but probably not useful)
 
 They look pretty much the same so most people do not care. If you happen to care you can fine tune them even more. See the .css files to figure out how.
 
 To choose between those just set --font-icon to the desired name.  (You can set it both from CSS and JavaScript.)
 
-When you choose any of those the font will be loaded directly from Google. It is about 1 MB. However there is a fourth value, a smaller file that you can have in your project:
+When you choose any of the first three the font will be loaded directly from Google. It is about 1 MB. However there is a fourth value, a smaller file that you can have in your project:
 
-* Material Symbols Subset
+* Material Symbols Basic-UI Subset
 
-If you set --font-icon to this value you will be guided how to create a .woff2 file with the icons you need.
+My recommendation is that you stay with the default value of --font-icon during development. And then set it to this latest value when you are ready.  You will then be guided how to create a .woff2 file with the icons you need. You can set the value like this (after loading "beer.css"):
+```HTML
+<style>
+  :root {
+    --font-icon: "Material Symbols Basic-UI Subset";
+  }
+</style>
+```
+
+#### Why do not use `Material Symbols Subset` font face name
+
+In CSS, `@font-face` rules with identical descriptors (`font-family`, `font-weight`, `font-style`) **stack rather than overwrite** each other.
+
+If we would reuse Beer CSS's built-in family name `"Material Symbols Subset"`), your rule is tried first—but if your `.woff2` path is missing or fails to load, the browser silently falls back to Beer CSS's `@font-face` rule and downloads the font from `cdn.jsdelivr.net`. Using a distinct `font-family` name with `--font-icon` ensures your subset is the sole font source and makes any path errors immediately visible during development.
 
 ### JavaScript
