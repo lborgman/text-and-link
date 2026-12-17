@@ -18,11 +18,109 @@ function isIconStyle(iconStyle) {
 
 let mdcIconsClass = "";
 
+/*
 const idBtnWoff2 = "button-woff2-symbols";
 const btnWoff2 = mkElt("button", { id: idBtnWoff2 }, "Woff2: download file!");
+btnWoff2.setAttribute("popover", "manual");
+btnWoff2.style.inset = "auto";
+btnWoff2.style.margin = "0";
+btnWoff2.style.bottom = "15px";
+btnWoff2.style.right = "15px";
 
+let isCheckingWoff2 = false;
+*/
+
+/*
+// Clean up DOM node whenever the popover closes (via Escape, outside click, or hidePopover)
+btnWoff2.addEventListener("toggle", (evt) => {
+    if (evt.newState === "closed") {
+        btnWoff2.remove();
+    }
+});
+
+// Handle button click once at module level so repeated calls don't stack listeners
+btnWoff2.addEventListener("click",
+    /** @param {MouseEvent} evt * /
+    (evt) => {
+        evt.stopPropagation();
+        btnWoff2.hidePopover();
+        checkWoff2icons("dialog");
+    });
+*/
+
+/*
+btnWoff2.addEventListener("toggle", (evt) => {
+    if (evt.newState === "closed") {
+        btnWoff2.remove();
+    }
+});
+
+btnWoff2.addEventListener("click",
+    /** @param {MouseEvent} evt * /
+    (evt) => {
+        evt.stopPropagation();
+        if (btnWoff2.matches(":popover-open")) {
+            btnWoff2.hidePopover();
+        }
+        btnWoff2.remove();
+        checkWoff2icons("dialog");
+    });
+
+function showBtnMdcIcons() {
+    if (!btnWoff2.isConnected) {
+        document.body.appendChild(btnWoff2);
+    }
+    if (!btnWoff2.matches(":popover-open")) {
+        btnWoff2.showPopover();
+    }
+}
+*/
+
+/**
+ * Safely runs an async check before showing the WOFF2 download button.
+ * Prevents overlapping async runs and skips showing if already open.
+ * param {() => Promise<boolean>} checkFn Returns true when the button should appear
+ * /
+async function triggerBtnMdcIcons(checkFn) {
+    if (isCheckingWoff2 || btnWoff2.matches(":popover-open")) {
+        return;
+    }
+
+    isCheckingWoff2 = true;
+    try {
+        const shouldShow = await checkFn();
+        if (shouldShow) {
+            showBtnMdcIcons();
+        }
+    } finally {
+        isCheckingWoff2 = false;
+    }
+}
+*/
 // showBtnMdcIcons();
 
+/////////////////////////////////
+// This version is from Claude AI:
+const idBtnWoff2 = "button-woff2-symbols";
+const btnWoff2 = mkElt("button", { id: idBtnWoff2 }, "Woff2: download file!");
+btnWoff2.popover = "auto";
+Object.assign(btnWoff2.style, { inset: "auto 15px 15px auto", margin: "0" });
+
+// Light dismiss, Escape, Android back: keep the DOM in sync
+btnWoff2.addEventListener("toggle", () => {
+    if (!btnWoff2.matches(":popover-open")) btnWoff2.remove();
+});
+
+btnWoff2.addEventListener("click", (evt) => {
+    evt.stopPropagation();
+    btnWoff2.remove(); // removal also closes the popover
+    checkWoff2icons("dialog");
+});
+
+function showBtnMdcIcons() {
+    if (!btnWoff2.isConnected) document.body.appendChild(btnWoff2);
+    if (!btnWoff2.matches(":popover-open")) btnWoff2.showPopover();
+}
 
 
 const setMdcIconsUsed = new Set();
@@ -60,6 +158,9 @@ const setIconsInMyWoff2File = new Set();
 const mdcIconRegex = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 
 /**
+ * Collect icon names for your downloadable .woff2 file.
+ * This will only be called on your developer PC.
+ *
  * @param {string[]} [mustHaveIcons]
  * @throws {Error}
  */
@@ -88,31 +189,6 @@ export async function initCollectMdcIcons(mustHaveIcons = []) {
     showBtnMdcIcons();
     return;
 
-    /*
-    let strNetworkErr = "";
-    const onInternet = await onPublicInternet();
-    if (!onInternet) {
-        strNetworkErr = "off Internet";
-    }
-    if ("" == strNetworkErr)
-        try {
-            await getIconsInMyWoffFile();
-        } catch (err) {
-            console.log("err:", err);
-            if (err instanceof Error) {
-                strNetworkErr = err.message;
-            } else {
-                strNetworkErr = String(err);
-            }
-        }
-    if ("" != strNetworkErr) {
-        console.error("initMdcIcons:", strNetworkErr);
-        btnWoff2.textContent = `Woff2: ${strNetworkErr}`;
-        btnWoff2.style.outline = "2px dotted red";
-        btnWoff2.style.pointerEvents = "none";
-        return;
-    }
-    */
 }
 
 const myDir = new URL('./', import.meta.url).href;
@@ -402,19 +478,18 @@ export async function getMdcSymbolsInWoff2File(woffUrl) {
 
     // Now you can look up names:
     /** @type {string[]} */
-    const names = codepoints.map(cp => codepointToName[cp]);
+    const names = codepoints.map(/** @param {number} cp */(cp) => codepointToName[cp]);
     const cleanedNames = names.filter(name => { if (typeof name == "string") return name; });
     const strNames = cleanedNames.sort().join(",");
     return strNames;
 
 }
 
-function showBtnMdcIcons() {
+function OLDshowBtnMdcIcons() {
 
     /////// Make it easy to dismiss the "Get new Woff2"-button:
 
     // 1. Set to manual to prevent native browser engine flashes
-    btnWoff2.setAttribute("popover", "manual");
     document.body.appendChild(btnWoff2);
     btnWoff2.showPopover();
 
@@ -900,7 +975,7 @@ export async function getFontIconRec(fontIconFaceName) {
                     debugger;
                     // const msg = `Can't find "${u0}"`;
                     const spanError = mkElt("span", undefined, [
-                        `${fontIconFaceName}: Could not fetch `,
+                        `${fontIconFaceName}, ERROR: Could not find `,
                         mkElt("a", {
                             href: u0,
                             style: "text-decoration:underline;"

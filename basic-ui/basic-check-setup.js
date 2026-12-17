@@ -519,12 +519,18 @@ async function doTheTestsInternal(dv) {
         const divTestIconsSetup = mkElt("div");
         detTestIcons?.appendChild(divTestIconsSetup);
 
-        const divTestIconsRad = mkElt("div");
+        const divTestIconsRad = mkElt("div", undefined,
+            mkElt("div",
+                { style: "font-size:0.8rem; opacity:0.8;" },
+                "(Note: These radio buttons are in native style!)"));
         divTestIconsSetup.appendChild(divTestIconsRad);
         divTestIconsRad.style.display = "flex";
         divTestIconsRad.style.flexWrap = "wrap";
-        divTestIconsRad.style.gap = "5px";
-        divTestIconsRad.style.padding = "3px";
+        divTestIconsRad.style.gap = "10px";
+        divTestIconsRad.style.padding = "8px 3px 10px";
+        // divTestIconsRad.style.outline = "4px dotted red";
+
+        // divTestIconsRad.style.paddingBottom = "10px";
 
         const divTestIconsFontInfo = mkElt("div");
         modBasic.preventHeightShrink(divTestIconsFontInfo);
@@ -548,6 +554,17 @@ async function doTheTestsInternal(dv) {
             const woff2urlRec = await modMdcIcons.getFontIconRec(fontIconName);
 
             divTestIconsFontInfo.textContent = "";
+            if (fontIconName.endsWith("Subset")) {
+                divTestIconsFontInfo.appendChild(
+                    mkElt("div",
+                        { style: "font-style:italic;" },
+                        "This can only work if you have downloaded a local .woff2 file"))
+            } else {
+                divTestIconsFontInfo.appendChild(
+                    mkElt("div",
+                        { style: "color:green" },
+                        "This should always work"))
+            }
             let numCodepoints = 0;
             if (woff2urlRec.error == undefined) {
                 // debugger;
@@ -593,7 +610,9 @@ async function doTheTestsInternal(dv) {
         /** @param {string} fontFaceName */
         const addRadIconStyle = (fontFaceName) => {
             const rad = mkElt("input", { type: "radio", name: "rad-icon-style", value: fontFaceName });
+            rad.style.marginRight = "3px";
             const lbl = mkElt("label", undefined, [rad, fontFaceName.slice(17)]);
+            lbl.classList.add("native"); // So we can change to the .woff2 file
             lbl.style.marginLeft = "5px";
             divTestIconsRad.appendChild(lbl);
         }

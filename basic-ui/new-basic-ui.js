@@ -1139,11 +1139,14 @@ const basicUImdcIconStyles = /** @type {const} */ (["Outlined", "Rounded", "Shar
 let mdcIconsClass = "";
 
 /**
- * @param {string[]} [mustHaveIcons]
- * @param {string} [developerHost]
+ * On your developer PC this will
+ * collect icon names for your downloadable .woff2 file.
+ * Otherwise it will do nothing.
+ *
+ * @param {string[]} [mustHaveIcons] - Names of icons you are sure will be used
+ * @param {string} [developerHost] - Set this if your developer PC is not local host.
  */
 export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
-    // debugger;
     const isDeveleoperComputer = (location.host == developerHost) || isLocalhost();
     if (!isDeveleoperComputer) { return; }
 

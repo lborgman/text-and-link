@@ -24,8 +24,7 @@ export { };
 // @ts-ignore
 const modBeerHtml = await import("bear-html");
 
-// @ts-ignore
-const modBasicUI = /** @type {BasicUiModule} */ (await import("basic-ui"));
+const modBasicUI = /** @type {BasicUIModule} */ (await import("basic-ui"));
 modBasicUI.initCollectMdcIcons(["add_link"]);
 
 /**

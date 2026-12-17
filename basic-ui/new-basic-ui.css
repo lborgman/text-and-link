@@ -391,7 +391,7 @@ label:has(> input[type="checkbox"]:not(:disabled):focus)::after {
 
 /* Radio */
 
-label:has(> input[type="radio"]) {
+label:not(.native):has(> input[type="radio"]) {
     --_size: 1.5rem;
 
     position: relative;
@@ -410,7 +410,7 @@ label:has(> input[type="radio"]) {
   visual layout. The generated icon represents its state.
 */
 
-label:has(> input[type="radio"])>input {
+label:not(.native):has(> input[type="radio"])>input {
     position: absolute;
 
     inline-size: 1px;
@@ -421,8 +421,9 @@ label:has(> input[type="radio"])>input {
 
 
 /* Radio icon.  */
+/* We need class .native for basic-check-setup.js
 
-label:has(> input[type="radio"])::before {
+label:not(.native):has(> input[type="radio"])::before {
     content: "radio_button_unchecked";
 
     grid-column: 1;
@@ -454,14 +455,14 @@ label:has(> input[type="radio"])::before {
 
 /* Checked.  */
 
-label:has(> input[type="radio"]:checked)::before {
+label:not(.native):has(> input[type="radio"]:checked)::before {
     content: "radio_button_checked";
 }
 
 
 /* Disabled.  */
 
-label:has(> input[type="radio"]:disabled) {
+label:not(.native):has(> input[type="radio"]:disabled) {
     opacity: 0.5;
     cursor: not-allowed;
 }
@@ -470,7 +471,7 @@ label:has(> input[type="radio"]:disabled) {
 
 /* Keyboard focus.  */
 
-label:has(> input[type="radio"]:focus-visible)::before {
+label:not(.native):has(> input[type="radio"]:focus-visible)::before {
     outline: 0.125rem solid var(--primary);
     outline-offset: 0.375rem;
 }
@@ -478,7 +479,7 @@ label:has(> input[type="radio"]:focus-visible)::before {
 
 /* Hover and focus ripple.  */
 
-label:has(> input[type="radio"])::after {
+label:not(.native):has(> input[type="radio"])::after {
     content: "";
 
     position: absolute;
@@ -501,8 +502,8 @@ label:has(> input[type="radio"])::after {
     transition: all var(--speed1);
 }
 
-label:has(> input[type="radio"]:not(:disabled)):hover::after,
-label:has(> input[type="radio"]:not(:disabled):focus)::after {
+label:not(.native):has(> input[type="radio"]:not(:disabled)):hover::after,
+label:not(.native):has(> input[type="radio"]:not(:disabled):focus)::after {
     box-shadow: 0 0 0 0.5rem currentColor;
     opacity: 0.1;
 }
