@@ -1148,7 +1148,8 @@ let mdcIconsClass = "";
  */
 export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
     const isDeveleoperComputer = (location.host == developerHost) || isLocalhost();
-    if (!isDeveleoperComputer) { return; }
+    // FIX-ME: test of button popover:
+    // if (!isDeveleoperComputer) { return; }
 
     /** @type {ModMdcIcons} */
     const modMdcIcons = await getModMdcIcon();
