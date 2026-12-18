@@ -66,7 +66,7 @@ btnWoff2.addEventListener("click",
         checkWoff2icons("dialog");
     });
 
-function showBtnMdcIcons() {
+function OLDshowBtnMdcIcons() {
     if (!btnWoff2.isConnected) {
         document.body.appendChild(btnWoff2);
     }
@@ -90,14 +90,14 @@ async function triggerBtnMdcIcons(checkFn) {
     try {
         const shouldShow = await checkFn();
         if (shouldShow) {
-            showBtnMdcIcons();
+            OLDshowBtnMdcIcons();
         }
     } finally {
         isCheckingWoff2 = false;
     }
 }
 */
-// showBtnMdcIcons();
+// OLDshowBtnMdcIcons();
 
 /////////////////////////////////
 // This version is from Claude AI:
@@ -117,7 +117,13 @@ btnWoff2.addEventListener("click", (evt) => {
     checkWoff2icons("dialog");
 });
 
-function showBtnMdcIcons() {
+/**
+ * 
+ * @param {string|HTMLDivElement} content 
+ */
+function showBtnMdcIcons(content) {
+    btnWoff2.textContent = "";
+    btnWoff2.append(content);
     if (!btnWoff2.isConnected) document.body.appendChild(btnWoff2);
     if (!btnWoff2.matches(":popover-open")) btnWoff2.showPopover();
 }
@@ -138,6 +144,7 @@ export async function addToUsedIcons(iconName) {
     const knowsIt = await isKnownIconName(iconName);
     if (!knowsIt) { throw Error(`There is no icon named "${iconName}"`) }
     setMdcIconsUsed.add(iconName);
+    saveStoredIconsUsed();
 }
 
 /**
@@ -186,7 +193,8 @@ export async function initCollectMdcIcons(mustHaveIcons = []) {
     // const rec = await getFontIconRec(fontIcon);
     // console.log(rec); // FIX-ME:
 
-    showBtnMdcIcons();
+    showBtnMdcIcons("Collecting icon names");
+    // setTimeout(() => { showBtnMdcIcons("two") }, 2000);
     return;
 
 }
@@ -464,7 +472,7 @@ export async function getMdcSymbolsInWoff2File(woffUrl) {
     // const modWoffCodepoints = await import("./woff-codepoints.js");
     const u = new URL("./woff-codepoints.js", import.meta.url);
     const modWoffCodepoints = await import(u.href);
-    debugger;
+    // debugger;
     const objWoff2Info = await modWoffCodepoints.getWoff2Info(woffUrl);
     const codepoints = objWoff2Info.codepoints;
     if (codepoints.length == 0) return;
@@ -539,7 +547,7 @@ function OLDshowBtnMdcIcons() {
 }
 
 
-let iconsForApp = "";
+// let iconsForApp = "";
 
 /**
  * param {string} whichApp 
@@ -555,6 +563,7 @@ const keyUsedIcons = () => { return `mdc-symbols-used-${urlMyWoff2File}`; }
 const keyMustHaveIcons = () => { return `mdc-symbols-must-have-${urlMyWoff2File}`; }
 
 function getStoredIconsUsed() {
+    // debugger;
     const keyIconsUsed = keyUsedIcons();
     const storedIconsUsed = localStorage.getItem(keyIconsUsed);
     if (storedIconsUsed != null) {
@@ -566,11 +575,21 @@ function getStoredIconsUsed() {
     }
 }
 function saveStoredIconsUsed() {
-    if (location.hostname != "localhost") return;
-    if (!iconsForApp) return;
-    getStoredIconsUsed();
+    // debugger;
+    // if (location.hostname != "localhost") return;
+    // if (!iconsForApp) return;
     if (setMdcIconsUsed.size == 0) return;
+    getStoredIconsUsed();
     localStorage.setItem(keyUsedIcons(), [...setMdcIconsUsed].sort().join(","));
+    showBtnMdcIconsUsed();
+}
+function showBtnMdcIconsUsed() {
+    const set = getSetNeededIcons();
+    const elt = mkElt("div", undefined, [
+        mkElt("div", undefined, "Download Woff2 icons file"),
+        `Icons: ${set.size}`
+    ]);
+    showBtnMdcIcons(elt);
 }
 
 

@@ -32,6 +32,7 @@ export function getWoff2Info(woffUrl) {
  * @property {number[]} codepoints
  * @property {string} familyName
  * @property {Object[]} variationAxes
+ * @property {string} [error]
  */
 
 
@@ -51,12 +52,18 @@ async function fontkitGetWoff2Info(possibleWoffUrl) {
         debugger;
         console.error(woffUrl, err);
         throw err;
-        // return { error: String(err) }
+        // xeturn { error: String(err) }
     }
     if (!response.ok) {
         if (response.status == 404) {
-            // throw Error(`Could not find "${woffUrl}"`);
-            throw new NotFoundError(`Could not find "${woffUrl}"`);
+            const error = `Could not find "${woffUrl}"`;
+            // throw new NotFoundError(error);
+            return {
+                error,
+                codepoints: [],
+                familyName: "",
+                variationAxes: []
+            }
         }
     }
     const arrayBuffer = await response.arrayBuffer();

@@ -567,7 +567,7 @@ async function doTheTestsInternal(dv) {
             }
             let numCodepoints = 0;
             if (woff2urlRec.error == undefined) {
-                // debugger;
+            // if (true) {
                 const url = woff2urlRec.url;
                 if (!(typeof url == "string")) throw Error("not string");
                 const info = await modWoffCodepoints.getWoff2Info(url);
