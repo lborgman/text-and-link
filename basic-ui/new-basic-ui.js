@@ -1153,6 +1153,7 @@ export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
 
     /** @type {ModMdcIcons} */
     const modMdcIcons = await getModMdcIcon();
+    /*
     const fontIconCssVar = modMdcIcons.getFontIconCSSvar();
     // const fontIconCssVar = "Material Symbols Subset";
     const rec = await modMdcIcons.getFontIconRec(fontIconCssVar);
@@ -1166,7 +1167,8 @@ export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
     setTimeout(() => {
         snackbar(snack, 10);
     }, 2000);
-    modMdcIcons.initCollectMdcIcons(mustHaveIcons);
+    */
+    await modMdcIcons.initCollectMdcIcons(mustHaveIcons);
 }
 
 /**

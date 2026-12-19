@@ -25,7 +25,8 @@ export { };
 const modBeerHtml = await import("bear-html");
 
 const modBasicUI = /** @type {BasicUIModule} */ (await import("basic-ui"));
-modBasicUI.initCollectMdcIcons(["add_link"]);
+// debugger;
+await modBasicUI.initCollectMdcIcons(["add_link"]);
 
 /**
  * @type {{

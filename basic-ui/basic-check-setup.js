@@ -488,7 +488,7 @@ async function doTheTestsInternal(dv) {
                     }
                 }
                 try {
-                    const isKnown = await modMdcIcons.isKnownIconName(iconName);
+                    const isKnown = modMdcIcons.isKnownIconName(iconName);
                     if (!isKnown) throw new NoIconError("!isKnown");
                     if (isGlobalFont) {
                         const isGlobalyLoaded = await modMdcIcons.isIconAvailable(iconName);
@@ -567,7 +567,7 @@ async function doTheTestsInternal(dv) {
             }
             let numCodepoints = 0;
             if (woff2urlRec.error == undefined) {
-            // if (true) {
+                // if (true) {
                 const url = woff2urlRec.url;
                 if (!(typeof url == "string")) throw Error("not string");
                 const info = await modWoffCodepoints.getWoff2Info(url);

@@ -18,6 +18,12 @@ function isIconStyle(iconStyle) {
 
 let mdcIconsClass = "";
 
+// n init
+/** @type {Set<string>} */
+// let setKnownIconNames = await getMaterialSymbolNames();
+let setKnownIconNames;
+
+
 /*
 const idBtnWoff2 = "button-woff2-symbols";
 const btnWoff2 = mkElt("button", { id: idBtnWoff2 }, "Woff2: download file!");
@@ -104,7 +110,12 @@ async function triggerBtnMdcIcons(checkFn) {
 const idBtnWoff2 = "button-woff2-symbols";
 const btnWoff2 = mkElt("button", { id: idBtnWoff2 }, "Woff2: download file!");
 btnWoff2.popover = "auto";
-Object.assign(btnWoff2.style, { inset: "auto 15px 15px auto", margin: "0" });
+Object.assign(btnWoff2.style, {
+    inset: "auto 15px 15px auto",
+    margin: "0",
+    height: "auto",
+    padding: "8px"
+});
 
 // Light dismiss, Escape, Android back: keep the DOM in sync
 btnWoff2.addEventListener("toggle", () => {
@@ -117,15 +128,51 @@ btnWoff2.addEventListener("click", (evt) => {
     checkWoff2icons("dialog");
 });
 
+
 /**
- * 
- * @param {string|HTMLDivElement} content 
+ * Updates the popover content and displays it after a debounce delay.
+ * @type {(content: string | HTMLDivElement, delay?: number) => void}
  */
-function showBtnMdcIcons(content) {
-    btnWoff2.textContent = "";
-    btnWoff2.append(content);
-    if (!btnWoff2.isConnected) document.body.appendChild(btnWoff2);
-    if (!btnWoff2.matches(":popover-open")) btnWoff2.showPopover();
+const showBtnMdcIcons = (() => {
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let timeoutId;
+
+    return (content, delay = 1000) => {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+            btnWoff2.textContent = "";
+            btnWoff2.append(content);
+            if (!btnWoff2.isConnected) document.body.appendChild(btnWoff2);
+            if (!btnWoff2.matches(":popover-open")) btnWoff2.showPopover();
+        }, delay);
+    };
+})();
+
+async function showBtnMdcIconsStatus() {
+    // did not find
+    const fontIconCssVar = getFontIconCSSvar();
+    // const fontIconCssVar = "Material Symbols Subset";
+    const recUsed = await getFontIconRec(fontIconCssVar);
+    console.warn(recUsed); // FIX-ME:
+    const recWoffFile = await getFontIconRec("Material Symbols Subset");
+    console.log(recWoffFile); // FIX-ME:
+    // debugger;
+    const displayingIcons = recUsed.isSubset ? "in .woff2" : "all";
+
+    const needed = (getSetNeededIcons()).size;
+    const always = setMdcIconsAlways.size;
+    const used = setMdcIconsUsed.size;
+    const must = setMdcIconsMustHave.size;;
+    const elt = mkElt("div", undefined, [
+        mkElt("div", { style: "font-size:0.8rem;" }, [
+            mkElt("div", undefined, `Collecting icons - showing ${displayingIcons}`),
+            `${needed} icons (used:${used}, must:${must}, always:${always})`,
+        ]),
+        mkElt("div", {
+            style: "margin-top:5px; font-weight:bold; font-size:1.15rem;"
+        }, "Click to get Woff2 file"),
+    ]);
+    showBtnMdcIcons(elt);
 }
 
 
@@ -140,8 +187,11 @@ setMdcIconsAlways.add("edit_off"); // FIX-ME: Do I still need this?
  * @throws {Error}
  */
 export async function addToUsedIcons(iconName) {
-    if (setMdcIconsUsed.has(iconName)) { return; }
-    const knowsIt = await isKnownIconName(iconName);
+    // if (setMdcIconsUsed.has(iconName)) { return; }
+    const setNeeded = getSetNeededIcons();
+    if (setNeeded.has(iconName)) { return; }
+    const knowsIt = isKnownIconName(iconName);
+    if ("boolean" != typeof knowsIt) { throw Error("not boolean"); }
     if (!knowsIt) { throw Error(`There is no icon named "${iconName}"`) }
     setMdcIconsUsed.add(iconName);
     saveStoredIconsUsed();
@@ -172,6 +222,14 @@ const mdcIconRegex = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
  * @throws {Error}
  */
 export async function initCollectMdcIcons(mustHaveIcons = []) {
+    // debugger;
+    setKnownIconNames = await getMaterialSymbolNames();
+    console.log({ setKnownIconNames });
+    const hasBookmarkHeart = setKnownIconNames.has("bookmark_heart");
+    console.log("setKnownIconNames.size:", setKnownIconNames.size, { hasBookmarkHear: hasBookmarkHeart });
+    // const knowsHome = await isKnownIconName("home");
+    // console.log("knowsHome:", knowsHome);
+
     if (!Array.isArray(mustHaveIcons)) {
         throw Error("mustHaveIcons must be an array");
     }
@@ -189,12 +247,60 @@ export async function initCollectMdcIcons(mustHaveIcons = []) {
     mustHaveIcons.forEach(icon => {
         setMdcIconsMustHave.add(icon);
     });
+
+    /**
+     * @param {string} iconName
+     * @throws {Error}
+     */
+    const addToAways = (iconName) => {
+        if (!isKnownIconName(iconName)) {
+            throw Error(`Unknown iconName in always: "${iconName}"`);
+        }
+        setMdcIconsAlways.add(iconName);
+    }
+    // await Promise.all([
+    addToAways("add"); // beer.css
+    addToAways("cancel"); // beer.css
+    addToAways("check"); // beer.css
+    addToAways("check_box"); // beer.css
+    addToAways("check_box_outline_blank"); // beer.css
+    addToAways("content_copy"); // beer.css
+    addToAways("close"); // beer.css
+    addToAways("delete"); // beer.css
+    addToAways("download"); // beer.css
+    addToAways("upload"); // beer.css
+    addToAways("edit"); // FIX-ME: Do I still need this?
+    addToAways("edit_off"); // FIX-ME: Do I still need this?
+    addToAways("error"); // FIX-ME: Do I still need this?
+    addToAways("expand_more"); // Used in CSS for <details>/<summary>
+    addToAways("favorite"); // Used in CSS for <details>/<summary>
+    addToAways("help"); // Used in CSS for <details>/<summary>
+    addToAways("indeterminate_check_box"); // beer.css
+    addToAways("info"); // beer.css
+    addToAways("menu"); // beer.css
+    addToAways("radio_button_checked"); // beer.css
+    addToAways("radio_button_unchecked"); // beer.css
+    addToAways("radio_button_unchecked"); // beer.css
+    addToAways("search"); // beer.css
+    addToAways("settings"); // beer.css
+    addToAways("share"); // beer.css
+    addToAways("sync"); // beer.css
+    addToAways("warning"); // beer.css
+    // ]);
+
     // const fontIcon = getFontIconCSSvar();
     // const rec = await getFontIconRec(fontIcon);
     // console.log(rec); // FIX-ME:
 
-    showBtnMdcIcons("Collecting icon names");
-    // setTimeout(() => { showBtnMdcIcons("two") }, 2000);
+    // showBtnMdcIcons("Collecting icon names");
+    showBtnMdcIconsStatus();
+
+    /*
+    setTimeout(() => {
+        showBtnMdcIcons("two");
+        showBtnMdcIcons("three");
+    }, 3000);
+    */
     return;
 
 }
@@ -248,22 +354,10 @@ async function checkWoff2icons(action) {
 
     const linkWOFF2 = await mkWOFF2downloadLink();
 
-    const always = [...setMdcIconsAlways].sort().join(", ");
-    const mustHave = [...setMdcIconsMustHave].sort().join(", ");
-    const used = [...setMdcIconsUsed].sort().join(", ");
-    /*
-    setMdcNeeded = new Set()
-        // @ts-ignore - linter does not support ES2025 yet
-        .union(setMdcIconsAlways)
-        .union(setMdcIconsUsed)
-        .union(setMdcIconsMustHave);
-    */
-    // debugger;
-    const needed = [...getSetNeededIcons()].sort().join(", ");
 
     const missing = [...setIconsMissing].sort().join(", ");
     const woff2 = [...setIconsInWoff2File].sort().join(", ");
-    window.console.log(`Missing in woff file: "${missing}",\nsee console for .woff download link`);
+    // window.console.log(`Missing in woff file: "${missing}",\nsee console for .woff download link`);
 
     // alert(`Missing in woff file: "${missing}",\nsee console for .woff download link`);
     /**
@@ -437,6 +531,11 @@ async function checkWoff2icons(action) {
     detWoff2Instructions.style.margin = "16px 0";
 
     const setMdcNeeded = getSetNeededIcons();
+    const always = [...setMdcIconsAlways].sort().join(", ");
+    const mustHave = [...setMdcIconsMustHave].sort().join(", ");
+    const used = [...setMdcIconsUsed].sort().join(", ");
+    const needed = [...setMdcNeeded].sort().join(", ");
+
     const bdy = mkElt("div", undefined, [
         mkElt("h2", { style: "font-weight:bold; font-size:1.25rem;" }, "Using a Woff2 file"),
         detWoff2Instructions,
@@ -581,15 +680,7 @@ function saveStoredIconsUsed() {
     if (setMdcIconsUsed.size == 0) return;
     getStoredIconsUsed();
     localStorage.setItem(keyUsedIcons(), [...setMdcIconsUsed].sort().join(","));
-    showBtnMdcIconsUsed();
-}
-function showBtnMdcIconsUsed() {
-    const set = getSetNeededIcons();
-    const elt = mkElt("div", undefined, [
-        mkElt("div", undefined, "Download Woff2 icons file"),
-        `Icons: ${set.size}`
-    ]);
-    showBtnMdcIcons(elt);
+    showBtnMdcIconsStatus();
 }
 
 
@@ -716,18 +807,15 @@ async function getMaterialSymbolNames() {
 /* @type {CodePoints} */
 // const codepointsRecs = await getCodepointsRecords();
 
-/** @type {Set<string>} */
-const setKnownIconNames = await getMaterialSymbolNames();
-const hasBookmarkHeart = setKnownIconNames.has("bookmark_heart");
-console.log("setKnownIconNames.size:", setKnownIconNames.size, { hasBookmarkHear: hasBookmarkHeart });
+
 // const knowsHome = await isKnownIconName("home");
 // console.log("knowsHome:", knowsHome);
 
 /**
  * @param {string} iconName
- * @returns {Promise<boolean>}
+ * @returns {boolean}
  */
-export async function isKnownIconName(iconName) {
+export function isKnownIconName(iconName) {
     // const response = await fetch('https://cdn.jsdelivr.net/npm/material-icons@latest/iconfont/codepoints.json');
     // console.log("after fetch");
     // const codepoints = await response.json();
@@ -738,46 +826,8 @@ export async function isKnownIconName(iconName) {
     return setKnownIconNames.has(iconName);
 }
 
-/**
- * @param {string} iconName 
- * @throws {Error}
- */
-const addToAways = async (iconName) => {
-    if (!await isKnownIconName(iconName)) {
-        throw Error(`Unknown iconName in always: "${iconName}"`);
-    }
-    setMdcIconsAlways.add(iconName);
-}
-await Promise.all([
-    addToAways("add"), // beer.css
-    addToAways("cancel"), // beer.css
-    addToAways("check"), // beer.css
-    addToAways("check_box"), // beer.css
-    addToAways("check_box_outline_blank"), // beer.css
-    addToAways("content_copy"), // beer.css
-    addToAways("close"), // beer.css
-    addToAways("delete"), // beer.css
-    addToAways("download"), // beer.css
-    addToAways("upload"), // beer.css
-    addToAways("edit"), // FIX-ME: Do I still need this?
-    addToAways("edit_off"), // FIX-ME: Do I still need this?
-    addToAways("error"), // FIX-ME: Do I still need this?
-    addToAways("expand_more"), // Used in CSS for <details>/<summary>
-    addToAways("favorite"), // Used in CSS for <details>/<summary>
-    addToAways("help"), // Used in CSS for <details>/<summary>
-    addToAways("indeterminate_check_box"), // beer.css
-    addToAways("info"), // beer.css
-    addToAways("menu"), // beer.css
-    addToAways("radio_button_checked"), // beer.css
-    addToAways("radio_button_unchecked"), // beer.css
-    addToAways("radio_button_unchecked"), // beer.css
-    addToAways("search"), // beer.css
-    addToAways("settings"), // beer.css
-    addToAways("share"), // beer.css
-    addToAways("sync"), // beer.css
-    addToAways("warning"), // beer.css
-]);
 // debugger;
+/*
 setMdcIconsAlways.forEach(iconName => {
     if (!isKnownIconName(iconName)) {
         throw Error(`Unknown icon name: "${iconName}"`);
@@ -786,6 +836,7 @@ setMdcIconsAlways.forEach(iconName => {
         // console.log("Known icon name:", iconName);
     }
 })
+*/
 
 function getMdcIconSheetLinks() {
     const linkedSheets = [...document.querySelectorAll("link[rel=stylesheet]")];
