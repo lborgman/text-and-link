@@ -166,11 +166,10 @@ window.logConsoleHereIs(`here is init-error.js ${INIT_ERROR_VER}`);
  * ) => T extends keyof HTMLElementTagNameMap ? HTMLElementTagNameMap[T] : HTMLElement} MkEltFn
  */
 
-/** @type {MkEltFn} */
-var mkElt;
+// /** @type {MkEltFn} */ var mkElt;
 
 
-window.mkElt = (() => {
+var mkElt = (() => {
     /** @type {MkEltFn} */
     function mkElt(type, attrib, inner) {
         const elt = document.createElement(type);
@@ -178,9 +177,14 @@ window.mkElt = (() => {
         function addInner(inr) {
             if (inr instanceof Element) {
                 elt.appendChild(inr);
+            } else if ("string" == typeof inr) {
+                    const txt = document.createTextNode(inr);
+                    elt.appendChild(txt);
             } else {
-                const txt = document.createTextNode(inr.toString());
-                elt.appendChild(txt);
+                const msg = "Not element or string";
+                console.error(msg, elt);
+                debugger;
+                throw Error(msg);
             }
         }
         if (inner) {
@@ -196,6 +200,7 @@ window.mkElt = (() => {
     }
     return mkElt;
 })();
+window.mkElt = mkElt;
 
 
 /*

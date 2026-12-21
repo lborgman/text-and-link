@@ -10,13 +10,15 @@ if (document.currentScript) throw Error("import .currentScript"); // is module
 /** @type {{ [url: string]: Promise<Woff2Info> | undefined }} */
 const promCodePoints = {};
 
+/*
 class NotFoundError extends Error {
-    /** @param {string} message */
+    /** @param {string} message * /
     constructor(message) {
         super(message);
         this.name = "NotFoundError";
     }
 }
+*/
 
 /**
  * @param {string} woffUrl 
