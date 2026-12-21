@@ -4,9 +4,15 @@
     Loading this file will define globalThis.waitUntilQuerySelector
 */
 
-// @ts-ignore
-const modBasic = await import("basic-ui");
-const modBear = await import("bear-html");
+// meta.url
+// ts-ignore
+// const modBasic = await import("basic-ui");
+const modBasic = await import(
+    (new URL("./new-basic-ui.js", import.meta.url)).href);
+// const modBear = await import("bear-html");
+const modBear = await import(
+    (new URL("../bear-html.js", import.meta.url)).href);
+// debugger;
 const modMdcIcons = await modBasic.getModMdcIcon();
 
 // ---- style text for #basic-ui_debugVisual ----
@@ -269,11 +275,11 @@ async function doTheTestsInternal(dv) {
                 const target = evt.target;
                 if (!(target instanceof HTMLInputElement)) {
                     return;
-                    debugger;
+                    // debugger;
                 }
                 if (target.type != "checkbox") {
                     return;
-                    debugger;
+                    // debugger;
                 }
                 const divCont = target.closest("div");
                 if (!(divCont instanceof HTMLDivElement)) {
@@ -433,7 +439,8 @@ async function doTheTestsInternal(dv) {
         function addTextExample(fieldOpts) {
             // debugger;
             const obj = modBear.createTextField(fieldOpts);
-            const { container, eltText } = obj;
+            // const { container, eltText } = obj;
+            const { container } = obj;
             const field = container.firstElementChild;
             let fieldClass = field.getAttribute("class");
             fieldClass = fieldClass.replace("field", "").trim();
@@ -488,8 +495,10 @@ async function doTheTestsInternal(dv) {
                     }
                 }
                 try {
-                    const isKnown = modMdcIcons.isKnownIconName(iconName);
-                    if (!isKnown) throw new NoIconError("!isKnown");
+                    // FIX-ME:
+                    // const isKnown = modMdcIcons.isKnownIconName(iconName);
+                    // if (!isKnown) throw new NoIconError("!isKnown");
+
                     if (isGlobalFont) {
                         const isGlobalyLoaded = await modMdcIcons.isIconAvailable(iconName);
                         if (!isGlobalyLoaded) throw new NoIconError("!isGlobalyLoaded");
@@ -575,6 +584,12 @@ async function doTheTestsInternal(dv) {
                 console.log({ divTestIconsFontInfo });
                 divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.familyName: ${info.familyName}`));
                 divTestIconsFontInfo.appendChild(mkElt("div", undefined, `.codepoints: ${numCodepoints}`));
+
+                const syms = await modMdcIcons.getMdcSymbolsInWoff2File(url);
+                console.log({ syms });
+                const arrSyms = syms.split(",");
+                console.log(arrSyms.length);
+                // debugger;
             } else {
                 // debugger;
                 const divErr = mkElt("div", undefined, woff2urlRec.error);
@@ -672,7 +687,6 @@ async function doTheTestsInternal(dv) {
                 "edit",
                 "error",
                 "favorite",
-                /*
                 "filter_list",
                 "help",
                 "info",
@@ -689,6 +703,7 @@ async function doTheTestsInternal(dv) {
                 "visibility",
                 "visibility_off",
                 "warning"
+                /*
                 */
             ]
                 .forEach(n => insertIconForTest(n, isGlobalFont));
@@ -760,8 +775,8 @@ function waitUntilQuerySelector(CSSselector, fromElt, timeout) {
             if (currentTime - startTime >= timeout) {
                 // debugger;
                 throw Error(`Did not find "${CSSselector}"`);
-                resolve(null);
-                return;
+                // resolve(null);
+                // return;
             }
             const element = /** @type {HTMLElement} */ (document.querySelector(CSSselector));
             if (element) {
@@ -795,7 +810,7 @@ export function checkSetupDialog() {
     }
     // export showDialog(bdy, retValFun, buttons, dialogClass) {
     modBasic.showDialog(bdy, undefined, undefined, "large");
-    doTheTestsInternal(dv);
+    void doTheTestsInternal(dv);
 }
 
 

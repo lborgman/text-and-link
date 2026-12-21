@@ -4,7 +4,7 @@
 const mkElt = window["mkElt"];
 // const OLDerrorHandlerAsyncEvent = window["OLDerrorHandlerAsyncEvent"];
 
-navigator.serviceWorker.register('./sw.js');
+void navigator.serviceWorker.register('./sw.js');
 
 export { };
 
@@ -21,12 +21,17 @@ export { };
  * @property {Function} createTextField
  * @property {Function} createTextareaField
  */
-// @ts-ignore
-const modBeerHtml = await import("bear-html");
 
-const modBasicUI = /** @type {BasicUIModule} */ (await import("basic-ui"));
+const modBeerHtml = await import("./bear-html.js");
+
+const modBasicUI =
+    /** @type {BasicUIModule} */
+    // clean-link.js is only in this project so we can use the path
+    // instead of the import map!
+    (await import("./basic-ui/new-basic-ui.js"));
 // debugger;
-await modBasicUI.initCollectMdcIcons(["add_link"]);
+// await modBasicUI.initCollectMdcIcons(["add_link"]);
+await modBasicUI.initCollectMdcIcons(["add_link"], "NOT dev");
 
 /**
  * @type {{
@@ -333,8 +338,8 @@ function removeTrailIds(strUrl, advIds) {
     if (!eltLogo) throw Error("!eltLogo");
     eltLogo.addEventListener("click", evt => {
         evt.stopPropagation();
-        showHelp();
-    })
+        void showHelp();
+    });
 
     const sharedParams = modShPar.getOurSharedParams();
     // console.log({ sharedParams });
@@ -682,7 +687,7 @@ function handleWikipediaClick(evt) {
     const mWiki = href.match(new RegExp("^(?:https://en.wikipedia.org)?/wiki/(.*)$"));
     if (mWiki) {
         const wikiTitle = mWiki[1];
-        showWikipediaAsDialog(wikiTitle);
+        void showWikipediaAsDialog(wikiTitle);
         return;
     }
     let target = /** @type {HTMLElement} */ (evt.target);
@@ -780,22 +785,25 @@ document.addEventListener('toggle', (event) => {
 //// Dialog
 /**
  * @param {HTMLDialogElement} dialog
- * @returns {HTMLButtonElement}
+ * returns {HTMLButtonElement}
+ * @returns {void}
  */
 function addXclose(dialog) {
     return modBasicUI.addXclose(dialog);
 }
 
 
-/**
+/*
  * @param {HTMLDialogElement} dialog
  */
+/*
 function OLDcloseDialog(dialog) {
     dialog.close();
     if (!dialog.classList.contains("html-dialog")) {
         dialog.remove();
     }
 }
+*/
 
 
 
@@ -1163,7 +1171,7 @@ function dialogColorTheme() {
      * @param {HTMLDialogElement} dlg
      * @param {string} innerStyle
      */
-    function addDialogStyle(dlg, innerStyle) {
+    function _addDialogStyle(dlg, innerStyle) {
         const idDialog = dlg.id;
         if (("string" !== typeof idDialog) || idDialog.trim().length == 0) {
             debugger;
@@ -1202,7 +1210,6 @@ function getCSS_bg_classes() {
         "bg-error-container",
     ];
     /*
-    */
     const allDefinedClasses = new Set();
 
     // Loop through all loaded stylesheets on the page
@@ -1210,13 +1217,13 @@ function getCSS_bg_classes() {
         try {
             // Loop through each CSS rule within the stylesheet
             Array.from(sheet.cssRules || sheet.rules).forEach(rule => {
-                const styleRule = /** @type {CSSStyleRule} */ (rule);
+                const styleRule = /** @type {CSSStyleRule} * / (rule);
                 // Check if the rule is a standard style rule and has a selector
                 if (styleRule.selectorText) {
                     // Find everything matching a .class pattern using regex
                     const classes = styleRule.selectorText.match(/\.[a-zA-Z0-9_-]+/g);
                     if (classes) {
-                        classes.forEach(/** @param {string} c */ c => allDefinedClasses.add(c.replace('.', '')));
+                        classes.forEach(/** @param {string} c * / c => allDefinedClasses.add(c.replace('.', '')));
                     }
                 }
             });
@@ -1233,4 +1240,6 @@ function getCSS_bg_classes() {
     const arr3 = arr2.map(cls => `"${cls}"`);
     console.log(arr3.sort().join(",\n"));
     return arr2;
+    */
 }
+

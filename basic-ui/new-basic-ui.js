@@ -8,7 +8,7 @@ if (document.currentScript) throw Error("import .currentScript"); // is module
 
 const backdropDuration = getRootCssVarMs("--backdrop-duration");
 const rippleDuration = getRootCssVarMs("--basicUI_ripple-duration");
-const slideDuration = getRootCssVarMs("--dialog-slide-duration");
+// const slideDuration = getRootCssVarMs("--dialog-slide-duration");
 
 
 /**
@@ -246,7 +246,7 @@ export function OLDmkIconButton(icon, title) {
  * @param {HTMLElement} bdy 
  * @throws {TypeError}
  */
-function openModalAndEnsureKeyboard(bdy) {
+function _openModalAndEnsureKeyboard(bdy) {
     const dlg = document.createElement("dialog");
     dlg.appendChild(bdy);
     document.documentElement.appendChild(dlg);
@@ -297,8 +297,8 @@ function openModalAndEnsureKeyboard(bdy) {
  * add CSS class "no-x-close-button" to bdy.
  *
  * @param {HTMLDivElement} bdy 
- * @param {function|undefined} [retValFun]
- * @param {undefined|HTMLButtonElement[]|HTMLButtonElement} [buttons]
+ * @param {function} [retValFun]
+ * @param {HTMLButtonElement[]|HTMLButtonElement} [buttons]
  * @param {string} [dialogClass]
  * @returns {Promise<any>}
  * @category Visual helpers
@@ -358,7 +358,7 @@ export async function showDialog(bdy, retValFun, buttons, dialogClass) {
 
     if (!retValFun) return;
     const promClose = new Promise(resolve => {
-        dlg.addEventListener("close", /** @param {Event} evt */ evt => { resolve("close"); });
+        dlg.addEventListener("close", () => { resolve("close"); });
     });
     // debugger;
     // const ans = await valFun();
@@ -388,11 +388,11 @@ export async function showDialogConfirm(bdy, ok, cancel, funOkButton) {
     const btnFalse = mkElt("button", undefined, cancel);
     const funAns = async () => {
         return await new Promise(resolve => {
-            btnTrue.addEventListener("click", /** @param {Event} evt */(evt) => {
+            btnTrue.addEventListener("click", () => {
                 resolve(true);
                 closeMyDialog(btnTrue);
             });
-            btnFalse.addEventListener("click",/** @param {Event} evt */ evt => {
+            btnFalse.addEventListener("click", () => {
                 resolve(false);
                 closeMyDialog(btnFalse);
             });
@@ -583,7 +583,7 @@ export function addMenuAlt(dialogMenu, txt, fun) {
     function mkMenuAlt(txt, fun) {
         const btn = mkElt("button", { class: "menu-alt" }, txt);
         if (fun) {
-            btn.addEventListener("click", /** @param {Event} evt */ evt => {
+            btn.addEventListener("click", () => {
                 // evt.stopPropagation();
                 fun();
             });
@@ -604,7 +604,7 @@ export function addMenuAlt(dialogMenu, txt, fun) {
  * @param {HTMLDialogElement} dialogMenu
  * @param {object} objDialogPosition
  * @param {HTMLElement} objDialogPosition.parent
- * @param {string} objDialogPosition.relativeX
+ * @param {string} [objDialogPosition.relativeX]
  * @throws {TypeError}
  * @throws {RangeError}
  * @category Visual helpers
@@ -642,7 +642,7 @@ export function displayMenu(dialogMenu, objDialogPosition) {
     const bcr = dialogMenu.getBoundingClientRect();
     console.log("displayMenu:", { bcr }, dialogMenu);
     if (bcr.x < 0) {
-        const right = dialogMenu.style.right;
+        // const right = dialogMenu.style.right;
         // debugger;
         const distanceFromRightEdge = window.innerWidth - bcrParent.right + bcr.x;
         dialogMenu.style.right = `${distanceFromRightEdge}px`;
@@ -986,7 +986,7 @@ export function showHere(txtOrDiv, clientX, clientY, secTimeout) {
  * @param {number} [secDur]
  */
 export function snackbar(msg, secDur = 4) {
-    showSnackbar(msg, secDur);
+    void showSnackbar(msg, secDur);
 }
 
 /** @typedef {Promise<number>} PromHideSnackbar*/
@@ -1042,7 +1042,7 @@ async function showSnackbar(msg, secDur) {
         hideSnackbar();
     }, secDur * 1000);
     */
-    mkPromHideSnackbar(secDur);
+    await mkPromHideSnackbar(secDur);
     const snackbar = getEltSnackbar();
     snackbar.textContent = "";
     const eltMsg = (typeof msg == "string") ? mkElt("div", undefined, msg) : msg;
@@ -1130,13 +1130,15 @@ export async function getModMdcIcon() {
 const modMdcIcons = await getModMdcIcon();
 
 
-const basicUImdcIconStyles = /** @type {const} */ (["Outlined", "Rounded", "Sharp"]);
-/** @typedef {(typeof basicUImdcIconStyles)[number]} IconStyle */
+/** @typedef {"Outlined" | "Rounded" | "Sharp"} IconStyle */
+
 
 // /** @type {IconStyle} */ let basicUImdcIconStyle;
 
 
 let mdcIconsClass = "";
+/** @type {boolean|undefined} */
+let isDeveleoperComputer;
 
 /**
  * On your developer PC this will
@@ -1147,16 +1149,18 @@ let mdcIconsClass = "";
  * @param {string} [developerHost] - Set this if your developer PC is not local host.
  */
 export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
-    const isDeveleoperComputer = (location.host == developerHost) || isLocalhost();
+    isDeveleoperComputer =
+        developerHost ? (location.host == developerHost) : isLocalhost();
+    console.log({ isDeveleoperComputer, developerHost });
     // FIX-ME: test of button popover:
-    // if (!isDeveleoperComputer) { return; }
+    if (!isDeveleoperComputer) { return; }
 
     /** @type {ModMdcIcons} */
     const modMdcIcons = await getModMdcIcon();
     /*
-    const fontIconCssVar = modMdcIcons.getFontIconCSSvar();
+    const fontIconCssVar = OLDmodMdcIcons.getFontIconCSSvar();
     // const fontIconCssVar = "Material Symbols Subset";
-    const rec = await modMdcIcons.getFontIconRec(fontIconCssVar);
+    const rec = await OLDmodMdcIcons.getFontIconRec(fontIconCssVar);
     console.log(rec); // FIX-ME:
     // debugger;
     const displayingIcons = rec.isSubset ? "icons in your subset file" : "all icons";
@@ -1168,7 +1172,7 @@ export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
         snackbar(snack, 10);
     }, 2000);
     */
-    await modMdcIcons.initCollectMdcIcons(mustHaveIcons);
+    await modMdcIcons.initCollectIcons(mustHaveIcons);
 }
 
 /**
@@ -1186,14 +1190,16 @@ export function getMdcIconClass() { return mdcIconsClass; }
  */
 export function mkMdcIcon(iconName) {
     const eltIconBasic = mkElt("i", undefined, iconName);
-    if (modMdcIcons) {
+    // if (modMdcIcons) {
+    if ("boolean" != typeof isDeveleoperComputer) { throw Error("!boolean"); }
+    if (isDeveleoperComputer) {
         // console.log("mkMdcIcon:", iconName, mdcIconsClass);
         const eltIconMdc = modMdcIcons.mkMdcIcon(iconName);
         if (eltIconBasic.outerHTML != eltIconMdc.outerHTML) {
             debugger;
             throw Error("eltIconBasic is not correct");
         }
-        modMdcIcons.addToUsedIcons(iconName);
+        void modMdcIcons.addToUsedIcons(iconName);
     }
     return eltIconBasic;
 }
@@ -1407,6 +1413,7 @@ export async function canBeFetched(url, msTimeout = 5000) {
     }
 }
 
+/*
 export async function OLDcanBeFetched(url) {
     try {
         const headResp = await fetch(url, { method: "HEAD" });
@@ -1429,6 +1436,7 @@ export async function OLDcanBeFetched(url) {
         return false;
     }
 }
+*/
 
 
 /**
@@ -1488,15 +1496,14 @@ export function preventHeightShrink(element, delay = 100) {
     };
 }
 
-// FIX-ME: Move to Basic-UI.js:
-function isLocalhost() {
+export function isLocalhost() {
     return Boolean(
         window.location.hostname === 'localhost' ||
         window.location.hostname === '127.0.0.1' ||
         window.location.hostname === '[::1]' // IPv6 loopback
     );
 }
-function isMobileEmulation() {
+export function isMobileEmulation() {
     const ua = navigator.userAgent || '';
     const platform = navigator.platform || '';
 

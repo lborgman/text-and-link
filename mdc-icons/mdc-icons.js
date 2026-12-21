@@ -16,9 +16,8 @@ function isIconStyle(iconStyle) {
         && mdcIconStyles.includes(/** @type {IconStyle} */(iconStyle));
 }
 
-let mdcIconsClass = "";
+// let mdcIconsClass = "";
 
-// n init
 /** @type {Set<string>} */
 // let setKnownIconNames = await getMaterialSymbolNames();
 let setKnownIconNames;
@@ -125,7 +124,7 @@ btnWoff2.addEventListener("toggle", () => {
 btnWoff2.addEventListener("click", (evt) => {
     evt.stopPropagation();
     btnWoff2.remove(); // removal also closes the popover
-    checkWoff2icons("dialog");
+    void checkWoff2icons("dialog");
 });
 
 
@@ -203,7 +202,7 @@ export async function addToUsedIcons(iconName) {
  * @throws {Error}
  */
 export function mkMdcIcon(iconName) {
-    addToUsedIcons(iconName);
+    void addToUsedIcons(iconName);
     // beer.css uses <i>
     const eltIcon = mkElt("i", undefined, iconName);
     return eltIcon;
@@ -212,7 +211,7 @@ export function mkMdcIcon(iconName) {
 const setIconsInMyWoff2File = new Set();
 
 
-const mdcIconRegex = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
+// const mdcIconRegex = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 
 /**
  * Collect icon names for your downloadable .woff2 file.
@@ -221,7 +220,7 @@ const mdcIconRegex = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
  * @param {string[]} [mustHaveIcons]
  * @throws {Error}
  */
-export async function initCollectMdcIcons(mustHaveIcons = []) {
+export async function initCollectIcons(mustHaveIcons = []) {
     // debugger;
     setKnownIconNames = await getMaterialSymbolNames();
     console.log({ setKnownIconNames });
@@ -293,7 +292,7 @@ export async function initCollectMdcIcons(mustHaveIcons = []) {
     // console.log(rec); // FIX-ME:
 
     // showBtnMdcIcons("Collecting icon names");
-    showBtnMdcIconsStatus();
+    void showBtnMdcIconsStatus();
 
     /*
     setTimeout(() => {
@@ -326,8 +325,8 @@ function getMdcIconsListForWoff2File() {
 async function checkWoff2icons(action) {
     // debugger;
     if (!["justCheck", "dialog"].includes(action)) throw Error(`Unknown action parameter: "${action}"`);
-    const myMdcWoffSymbolsList = await getMdcSymbolsInWoff2File(urlMyWoff2File);
-    const hasWoffIcons = myMdcWoffSymbolsList != undefined;
+    // const myMdcWoffSymbolsList = await getMdcSymbolsInWoff2File(urlMyWoff2File);
+    // const hasWoffIcons = myMdcWoffSymbolsList != undefined;
 
     // FIX-ME: Why did I need two variables for this? Do I still need that???
     const setIconsInWoff2File = setIconsInMyWoff2File;
@@ -354,7 +353,7 @@ async function checkWoff2icons(action) {
 
     const linkWOFF2 = await mkWOFF2downloadLink();
 
-
+    /* oxlint-disable typescript/require-array-sort-compare */
     const missing = [...setIconsMissing].sort().join(", ");
     const woff2 = [...setIconsInWoff2File].sort().join(", ");
     // window.console.log(`Missing in woff file: "${missing}",\nsee console for .woff download link`);
@@ -420,8 +419,8 @@ async function checkWoff2icons(action) {
             ul.style.marginTop = "0px";
             ul.style.fontStyle = "italic";
 
-            const uRef = "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=adb,clear";
-            const urlRef = new URL(uRef);
+            // const uRef = "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=adb,clear";
+            // const urlRef = new URL(uRef);
             // debugger;
 
             objSheets.arrGoogleSymbolsLinks.forEach(link => {
@@ -577,13 +576,13 @@ export async function getMdcSymbolsInWoff2File(woffUrl) {
     if (codepoints.length == 0) return;
 
     // const modWoff2MdcSymbols = await import("./woff2-mdc-symbols.js");
-    const u2 = new URL("./woff-mdc-symbols.js", import.meta.url);
+    const u2 = new URL("./woff2-mdc-symbols.js", import.meta.url);
     const modWoff2MdcSymbols = await import(u2.href);
     /** @type {Record<string,string>} */
     const codepointToName = await modWoff2MdcSymbols.fetchGoogleSymbolNameMap(mdcIconStyle);
     if (!codepointToName) return;
 
-    // Now you can look up names:
+    // Now you can look up names.  // Several codepoints may map to the same symbol name.
     /** @type {string[]} */
     const names = codepoints.map(/** @param {number} cp */(cp) => codepointToName[cp]);
     const cleanedNames = names.filter(name => { if (typeof name == "string") return name; });
@@ -592,6 +591,7 @@ export async function getMdcSymbolsInWoff2File(woffUrl) {
 
 }
 
+/*
 function OLDshowBtnMdcIcons() {
 
     /////// Make it easy to dismiss the "Get new Woff2"-button:
@@ -609,16 +609,16 @@ function OLDshowBtnMdcIcons() {
 
     // 2. The outside click handler
     const outsideClickListener =
-        /** @param {MouseEvent} event */
+        /** @param {MouseEvent} event * /
         (event) => {
-            if (!btnWoff2.contains(/** @type {Node} */(event.target))) {
+            if (!btnWoff2.contains(/** @type {Node} * /(event.target))) {
                 cleanupSymbolsPopover();
             }
         };
 
     // 3. The Escape key handler
     const escapeKeyListener =
-        /** @param {KeyboardEvent} event */
+        /** @param {KeyboardEvent} event * /
         (event) => {
             if (event.key === 'Escape') {
                 cleanupSymbolsPopover();
@@ -637,13 +637,14 @@ function OLDshowBtnMdcIcons() {
     btnWoff2.style.right = "15px";
 
     btnWoff2.addEventListener("click",
-        /** @param {MouseEvent} evt */
+        /** @param {MouseEvent} evt * /
         evt => {
             evt.stopPropagation();
             btnWoff2.remove();
-            checkWoff2icons("dialog");
+            void checkWoff2icons("dialog");
         });
 }
+*/
 
 
 // let iconsForApp = "";
@@ -680,7 +681,7 @@ function saveStoredIconsUsed() {
     if (setMdcIconsUsed.size == 0) return;
     getStoredIconsUsed();
     localStorage.setItem(keyUsedIcons(), [...setMdcIconsUsed].sort().join(","));
-    showBtnMdcIconsStatus();
+    void showBtnMdcIconsStatus();
 }
 
 
@@ -1045,7 +1046,17 @@ export async function getFontIconRec(fontIconFaceName) {
                     debugger;
                     // const msg = `Can't find "${u0}"`;
                     const spanError = mkElt("span", undefined, [
-                        `${fontIconFaceName}, ERROR: Could not find `,
+                        mkElt("div", {
+                            style: `
+                                font-style:italic;
+                                padding: 8px 0;
+                                line-height: 1.1;
+                                `
+                        }, [
+                            "@font-face: ",
+                            fontIconFaceName
+                        ]),
+                        "ERROR: Could not find ",
                         mkElt("a", {
                             href: u0,
                             style: "text-decoration:underline;"
@@ -1066,7 +1077,7 @@ export async function getFontIconRec(fontIconFaceName) {
             const woff2FileUrl = ff0.fontUrls[0];
             console.log({ woff2FileUrl });
             // @ts-ignore
-            const modBasic = await import("basic-ui");
+            const modBasic = await import("../basic-ui/new-basic-ui.js");
             /** @type {FetchCheckResult} */
             const canFetch = await modBasic.canBeFetched(woff2FileUrl);
             if (canFetch.ok) {
@@ -1128,9 +1139,9 @@ async function getLoadedFontUrls() {
         let rules;
         try {
             rules = sheet.cssRules;
-        } catch (e) {
+        } catch (err) {
             // Happens only if the .css file is on a different domain without CORS headers
-            console.warn(`Skipped cross-origin stylesheet: ${cssFile}`);
+            console.warn(`Skipped cross-origin stylesheet: ${cssFile}`, err);
             continue;
         }
 

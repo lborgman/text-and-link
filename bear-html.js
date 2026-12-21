@@ -82,7 +82,7 @@ let uidCounter = 0;
  * @param {string} prefix
  * @returns {string}
  */
-function nextId(prefix) {
+function _nextId(prefix) {
     uidCounter += 1;
     return `${prefix}-${uidCounter}`;
 }

@@ -62,6 +62,7 @@
         onload="this.media='all'" />
     -->
 
+    <!--
     <script type="importmap">
         {
             "imports": {
@@ -73,10 +74,13 @@
             }
         }
     </script>
+    -->
+    <!--
     <script type="module">
         import "basic-ui";
         import "basic-check";
     </script>
+    -->
 
     <!-- Asynchronous non-blocking CSS load
       <link href="https://lborgman.github.io/basic-ui/css/basic-ui.cs" rel="stylesheet" media="print"
@@ -438,7 +442,7 @@
         <script type="module">
             const OLDdv = document.getElementById("OLDdebugVisual");
             OLDdv?.remove();
-            const modCheck = await import("basic-check");
+            const modCheck = await import("./basic-ui/basic-check-setup.js");
             const container = document.getElementById("basic-ui_debugVisual-container");
             // const useDialog = confirm("Test basic-ui result as dialog?");
             const useDialog = true;

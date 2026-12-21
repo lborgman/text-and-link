@@ -8,7 +8,7 @@ if (!document.currentScript) throw Error("init-error.js must not be loaded as a 
  * @param {string} msg
  */
 
-window.logConsoleHereIs = (msg) => {
+window.logConsoleHereIs = (_msg) => {
     // console.log(`%c${msg}`, "color:white; background-color:blue; padding: 0px 5px;");
 }
 

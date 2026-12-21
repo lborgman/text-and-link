@@ -25,14 +25,16 @@
  * }} BasicUI_ColorThemesAPI
  */
 
-/** @type {BasicUI_ColorThemesAPI} */ var BasicUI_ColorThemes;
+// /** @type {BasicUI_ColorThemesAPI} */ var BasicUI_ColorThemes;
 
-/** @type {MkEltFn} */ var mkElt;
-/** @type {LogConsoleHereIs} */ var logConsoleHereIs;
+// /** @type {MkEltFn} */ var mkElt;
+// /** @type {LogConsoleHereIs} */ var logConsoleHereIs;
 
 
 /**
  * @typedef {{
+ *   isLocalhost: () => boolean;
+ *   isMobileEmulation: () => boolean;
  *   getJsDocForModule: (theModule: Record<string, any> & { [Symbol.toStringTag]: "Module" }, importName: string) => string,
  *   mkXclose: (funClose?: Function) => HTMLButtonElement,
  *   addXclose: (dialog: HTMLDialogElement) => void,
@@ -53,7 +55,7 @@
  *   snackbar: (msg: string | HTMLDivElement, secDur?: number) => void,
  *   openDialog: (dialog: HTMLDialogElement) => void,
  *   closeDialog: (dialog: HTMLDialogElement) => void,
- *   initCollectMdcIcons: (mustHaveIcons: string[]) => Promise<void>,
+ *   initCollectMdcIcons: (mustHaveIcons: string[], developerHost: string) => Promise<void>,
  *   getMdcIconClass: () => string,
  *   mkMdcIcon: (iconName: string) => HTMLSpanElement,
  *   mkColorPickerSquare: () => HTMLInputElement,

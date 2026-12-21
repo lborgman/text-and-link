@@ -73,6 +73,11 @@ On some devices you can send links directly to this app from any other applicati
 
 This framework consists of a couple of JavaScript and CSS files. All files can be loaded from JsDelivr using links like this:
 > https://cdn.jsdelivr.net/gh/lborgman/text-and-link@main/{path}/{file}
+<!--
+  https://www.jsdelivr.com/tools/purge
+  Create the list with mm4i:
+  get-jsdelivr-links-to-purge.ps1
+-->
 
 ### CSS
 
