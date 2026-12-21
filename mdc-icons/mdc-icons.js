@@ -660,7 +660,6 @@ export function setMdcIconsFor(whichApp) {
 
 
 const keyUsedIcons = () => { return `mdc-symbols-used-${urlMyWoff2File}`; }
-const keyMustHaveIcons = () => { return `mdc-symbols-must-have-${urlMyWoff2File}`; }
 
 function getStoredIconsUsed() {
     // debugger;
@@ -720,7 +719,7 @@ async function mkWOFF2downloadLink() {
 /**
  * returns {Promise<Set>}
  */
-async function getIconsInMyWoffFile() {
+async function _getIconsInMyWoffFile() {
     const woffIconsList = await getMdcSymbolsInWoff2File(urlMyWoff2File);
     // debugger;
     const hasWoffIcons = woffIconsList != undefined;
@@ -909,7 +908,7 @@ export function getMyWoff2FileFontFamily() {
 /**
  * @param {string} subsetUrl
  */
-async function setFontIconFamily(subsetUrl) {
+async function _setFontIconFamily(subsetUrl) {
 
     const font = new FontFace(myWoff2FileIconFontFamily, `url(${subsetUrl})`, {
         style: "normal",
@@ -1110,7 +1109,7 @@ export async function getFontIconRec(fontIconFaceName) {
             rec.isFallback = true;
             rec.url = fallbackUrl
             return rec;
-            break;
+            // break;
         default:
             // const defaultUrl = "https://fonts.googleapis.com/css2?family=Material+Symbols+"
             const defaultUrl = "https://fonts.googleapis.com/css2?family=" + fontIconFaceName

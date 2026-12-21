@@ -433,6 +433,7 @@ export function createSlider(rawOpts = {
     input.setAttribute('is', 'bear-slider'); // only if you want CSS like input[is="bear-slider"] to match
 
     const Registered = customElements.get('bear-slider');
+    console.log({ Registered });
 
 
     input.type = 'range';
@@ -1179,7 +1180,7 @@ function updateRange(input) {
     }
     );
 }
-function BADrootSizeInPixels() {
+function _BADrootSizeInPixels() {
     const root =
         document.querySelector(".beer")
         ?? document.documentElement;

@@ -1137,8 +1137,8 @@ const modMdcIcons = await getModMdcIcon();
 
 
 let mdcIconsClass = "";
-/** @type {boolean|undefined} */
-let isDeveleoperComputer;
+/** @type {boolean} */
+let isDeveleoperComputer = false;
 
 /**
  * On your developer PC this will

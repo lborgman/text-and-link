@@ -1,6 +1,6 @@
 const VERSION = "0.1.2";
-// console.log(`here is sharing-params.js, module, ${VERSION}`);
 if (document.currentScript) throw Error("Should be imported, is module"); // is module
+console.log(`here is sharing-params.js, module, ${VERSION}`);
 
 // https://developer.chrome.com/articles/web-share-target/
 // https://web.dev/web-share/
@@ -23,8 +23,8 @@ const getQueryParams = (query) => {
 };
 
 const searchParams = /** @type {Record<string, string>} */ (getQueryParams(location.search));
-const keysParams = Object.keys(searchParams);
-const nParams = keysParams.length;
+// const keysParams = Object.keys(searchParams);
+// const nParams = keysParams.length;
 
 /** @type {string | undefined} */
 let url = searchParams["url"];
