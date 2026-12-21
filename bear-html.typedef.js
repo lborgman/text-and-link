@@ -15,15 +15,6 @@
 
 
 
-/**
- * @typedef {'neutral'|'tonalSpot'|'vibrant'|'expressive'|'fidelity'|'content'|'fruitSalad'|'rainbow'|'monochrome'} M3SchemeVariant
- */
-/**
- * @typedef {{
- *   generateTheme: (baseInput: string, isDark?: boolean, variant?: M3SchemeVariant) => ColorThemeVariables,
- *   applyTheme: (colorTheme: ColorThemeVariables, targetElement?: HTMLElement) => void
- * }} BasicUI_ColorThemesAPI
- */
 
 // /** @type {BasicUI_ColorThemesAPI} */ var BasicUI_ColorThemes;
 

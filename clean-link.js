@@ -105,7 +105,7 @@ function applyTheme(theme) {
 
 
 
-const divOutput = document.getElementById("output");
+// const divOutput = document.getElementById("output");
 const divOutputText = document.getElementById("output-text");
 const divOutputLink = document.getElementById("output-link");
 const taLink = /** @type {HTMLTextAreaElement} */ (document.getElementById("ta-link"));
@@ -184,10 +184,10 @@ function handleInputLink() {
 const btnCopy = /** @type {HTMLButtonElement|null} */ (document.getElementById("btn-copy"));
 if (btnCopy == null) throw Error("btnCopy == null");
 // btnCopy.addEventListener("click", OLDerrorHandlerAsyncEvent( /** @param {PointerEvent} evt */ async evt => {
-btnCopy.addEventListener("click", /** @param {PointerEvent} evt */ async evt => {
+btnCopy.addEventListener("click", /** @param {PointerEvent} _evt */ async _evt => {
     // FIX-ME:
     // const isDelayedClick = evt.isDelayedClick;
-    const isDelayedClick = !evt.isTrusted;
+    // const isDelayedClick = !evt.isTrusted;
     // console.log("======= btnCopy click", { isDelayedClick });
     if (divOutputText == null) throw Error("divOutputText == null");
     const text = divOutputText.textContent;
@@ -372,8 +372,7 @@ function removeTrailIds(strUrl, advIds) {
             break;
         case undefined:
             break;
-        default:
-            throw Error(`isInstalled == "${isInstalled}"`);
+        // default: throw Error(`isInstalled == "${isInstalled}"`);
     }
     // })();
 }
@@ -395,13 +394,13 @@ if (isAndroid()) {
 // https://caniuse.com/mdn-api_navigator_getinstalledrelatedapps
 
 // These checks are pretty useless:
-function OLDhasParamInstalled() {
+function _OLDhasParamInstalled() {
     // Checking installed: This only works during installation. Useless unless you save it.
     const paramName = "cleanlink_is_installed";
     const val = new URLSearchParams(window.location.search).get(paramName);
     return val === 'pwa';
 }
-async function OLDcheckInstalledRelatedApps() {
+async function _OLDcheckInstalledRelatedApps() {
     // Checking installed: Not reliable yet
     if ('getInstalledRelatedApps' in navigator) {
         /** @type {Array<{platform: string}>} */
@@ -576,7 +575,7 @@ async function fetchWikiArticle(pageTitle, lang = 'en') {
  * @param {function} [funClose]
  * @returns {HTMLButtonElement}
  */
-function mkXclose(funClose) {
+function _mkXclose(funClose) {
     if (funClose) { throw Error("funClose not supported any more"); }
     return modBasicUI.mkXclose();
 }
@@ -591,7 +590,7 @@ function mkXclose(funClose) {
  * @param {number} y
  * @returns {boolean}
  */
-function isPointInside(rect, x, y) {
+function _isPointInside(rect, x, y) {
     return x >= rect.left && x <= rect.right &&
         y >= rect.top && y <= rect.bottom;
 };
@@ -812,7 +811,7 @@ function OLDcloseDialog(dialog) {
 /**
  * @param {string} url 
  */
-async function showUrlAsDialog(url) {
+async function _showUrlAsDialog(url) {
     const html = await fetch(url).then(r => r.text());
     console.log({ html });
     // document.getElementById("helpContent").innerHTML = html;
@@ -885,10 +884,10 @@ document.querySelectorAll("[popover]").forEach(elt => elt.classList.add(clsDontR
 
 
 /////////////////////////
-//// Debugging helers
+//// Debugging helpers
 /////////////////////////
 
-function debugIsMobileEmulation() {
+function _debugIsMobileEmulation() {
     if (!modBasicUI.isLocalhost()) return false;
     if (modBasicUI.isMobileEmulation()) {
         console.log("Mobile emulation detected!");
@@ -1150,7 +1149,7 @@ function dialogColorTheme() {
         const somethingToSave = canSurelySave || inpColor.validity.valid && hasNewTheme;
         btnSaveColorTheme.disabled = !somethingToSave;
     }
-    bdy.addEventListener("change", /** @param {Event} evt */ evt => {
+    bdy.addEventListener("change", /** @param {Event} _evt */ _evt => {
         checkCanSaveNewTheme(true);
     });
     checkCanSaveNewTheme(false);

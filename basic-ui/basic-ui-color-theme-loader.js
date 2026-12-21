@@ -102,6 +102,16 @@
  * }} ColorThemeVariables
  */
 
+/**
+ * @typedef {'neutral'|'tonalSpot'|'vibrant'|'expressive'|'fidelity'|'content'|'fruitSalad'|'rainbow'|'monochrome'} M3SchemeVariant
+ */
+/**
+ * @typedef {{
+ *   generateTheme: (baseInput: string, isDark?: boolean, variant?: M3SchemeVariant) => ColorThemeVariables,
+ *   applyTheme: (colorTheme: ColorThemeVariables, targetElement?: HTMLElement) => void
+ * }} BasicUI_ColorThemesAPI
+ */
+
 
 (function () {
     // console.log("basic-ui-color-themes-loader is here!!!");
@@ -332,7 +342,7 @@
      * @param {HTMLElement} [targetElement=document.documentElement] - Optional target container element
      * @category Visual helpers
      */
-    function applyMaterialTheme(baseColor, isDark = false, targetElement = document.documentElement) {
+    function _applyMaterialTheme(baseColor, isDark = false, targetElement = document.documentElement) {
         /** @type {ColorThemeVariables} */
         const palette = generateMaterial2ThemePalette(baseColor, isDark);
         Object.entries(palette).forEach(([prop, value]) => {
