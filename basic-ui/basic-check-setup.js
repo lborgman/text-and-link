@@ -809,7 +809,9 @@ export function checkSetupDialog() {
         oldDialog?.remove();
     }
     // export showDialog(bdy, retValFun, buttons, dialogClass) {
-    modBasic.showDialog(bdy, undefined, undefined, "large");
+    // debugger;
+    // modBasic.showDialog(bdy, undefined, undefined, "large");
+    modBasic.showDialogConfirm(bdy);
     void doTheTestsInternal(dv);
 }
 

@@ -423,6 +423,7 @@ export function closeMyDialog(elt) {
         throw ReferenceError("No closest dialog");
     }
     dlg.close();
+    dlg.remove();
 }
 
 /**
