@@ -1,7 +1,7 @@
 // @ts-check
 
 // @ts-ignore
-const mkElt = window["mkElt"];
+// const mkElt = window["mkElt"];
 // const OLDerrorHandlerAsyncEvent = window["OLDerrorHandlerAsyncEvent"];
 
 void navigator.serviceWorker.register('./sw.js');

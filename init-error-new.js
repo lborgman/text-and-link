@@ -154,10 +154,7 @@ window.logConsoleHereIs(`here is init-error.js ${INIT_ERROR_VER}`);
  */
 /* @global */
 
-/**
- * @typedef  {string | HTMLElement | (string | HTMLElement)[]} MkEltFnInner
- */
-//  *   inner?: string | HTMLElement | (string | HTMLElement)[]
+/** @typedef  {string | HTMLElement | (string | HTMLElement)[]} MkEltFnInner */
 /**
  * @typedef {<T extends string>(
  *   type: T,
@@ -178,8 +175,8 @@ var mkElt = (() => {
             if (inr instanceof Element) {
                 elt.appendChild(inr);
             } else if ("string" == typeof inr) {
-                    const txt = document.createTextNode(inr);
-                    elt.appendChild(txt);
+                const txt = document.createTextNode(inr);
+                elt.appendChild(txt);
             } else {
                 const msg = "Not element or string";
                 console.error(msg, elt);
@@ -202,6 +199,12 @@ var mkElt = (() => {
 })();
 window.mkElt = mkElt;
 
+// FIX-ME: testing JsDoc for mkElt
+// seems ok
+const inp = mkElt("input", { type: "text" }, "testing");
+inp.value = "blue";
+const btn = mkElt("button", { type: "text" }, "testing");
+btn.style.color = "blue";
 
 /*
 Reduntant in every modern browser 2026
