@@ -45,7 +45,7 @@
 }
 
 #snackbar[data-state="closing"] {
-    animation: snackbar-closing 2000ms ease-in forwards;
+    animation: snackbar-closing 400ms ease-in forwards;
 }
 
 @keyframes snackbar-opening {

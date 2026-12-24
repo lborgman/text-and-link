@@ -987,26 +987,27 @@ export function showHere(txtOrDiv, clientX, clientY, secTimeout) {
  * @param {number} [secDur]
  */
 export function snackbar(msg, secDur = 4) {
-    void showSnackbar(msg, secDur);
+    snackbarQueue = snackbarQueue
+        .then(() => showSnackbar(msg, secDur))
+        .catch(error => console.error("showSnackbar:", error));
 }
 
 /** @typedef {Promise<number>} PromHideSnackbar*/
 /** @type {PromHideSnackbar|undefined} */
 let promHideSnackbar;
+/** @type {Promise<void>} */
+let snackbarQueue = Promise.resolve();
 /**
  * @param {number} secDur
  * @return {PromHideSnackbar}
  */
-async function mkPromHideSnackbar(secDur) {
-    console.log("mkPromHideSnackbar:", secDur)
-    // debugger;
+function mkPromHideSnackbar(secDur) {
+    console.log("mkPromHideSnackbar:", secDur);
     promHideSnackbar = new Promise(resolve => {
         function ready() {
-            console.log("mkPromHideSnackbar: ready", secDur)
-            hideSnackbar();
-            resolve(secDur);
+            console.log("mkPromHideSnackbar: ready", secDur);
+            void hideSnackbar().then(() => resolve(secDur));
         }
-        // debugger;
         setTimeout(ready, secDur * 1000);
     });
     return promHideSnackbar;
@@ -1030,51 +1031,42 @@ export function waitSeconds(sec) {
  */
 async function showSnackbar(msg, secDur) {
     console.warn("%cshowSnackbar", "color:red;", secDur, msg);
-    const prevSnackbar = await promHideSnackbar;
-    console.log("%cprevSnackbar result", "color:green;", prevSnackbar);
     if (secDur > 30) {
         console.error(`showSnackbar, secDur==${secDur} > 30`);
         debugger;
     }
-    /*
-    setTimeout(() => {
-        console.log("%chideSnackbar:", "color:red;", secDur, msg);
-        // debugger;
-        hideSnackbar();
-    }, secDur * 1000);
-    */
-    await mkPromHideSnackbar(secDur);
     const snackbar = getEltSnackbar();
     snackbar.textContent = "";
     const eltMsg = (typeof msg == "string") ? mkElt("div", undefined, msg) : msg;
     snackbar.appendChild(eltMsg);
-    snackbar.dataset.state = 'opening';
     snackbar.showPopover();
-    // console.log({ snackbar });
-    // console.log(snackbar.dataset.state);
-    // console.log(getComputedStyle(snackbar).animationName);
-
-    snackbar.addEventListener('animationend', function onAnimationEnd(event) {
-        // console.log("snackbar at animationend");
-        if (event.animationName !== 'snackbar-opening') return;
-        // console.log("snackbar at animationName == snackbar-opening");
-
-
-        snackbar.removeEventListener('animationend', onAnimationEnd);
-        snackbar.dataset.state = 'open';
+    void snackbar.offsetWidth;
+    await new Promise(resolve => {
+        function onAnimationEnd(event) {
+            if (event.animationName !== 'snackbar-opening') return;
+            snackbar.removeEventListener('animationend', onAnimationEnd);
+            resolve(undefined);
+        }
+        snackbar.addEventListener('animationend', onAnimationEnd);
+        snackbar.dataset.state = 'opening';
     });
+    snackbar.dataset.state = 'open';
+    await mkPromHideSnackbar(secDur);
 }
 
 function hideSnackbar() {
     const snackbar = getEltSnackbar();
-    snackbar.dataset.state = 'closing';
-
-    snackbar.addEventListener('animationend', function onAnimationEnd(event) {
-        if (event.animationName !== 'snackbar-closing') return;
-
-        snackbar.removeEventListener('animationend', onAnimationEnd);
-        snackbar.dataset.state = 'closed';
-        snackbar.hidePopover();
+    console.log("%chideSnackbar", "font-size:18px", snackbar);
+    return new Promise(resolve => {
+        function onAnimationEnd(event) {
+            if (event.animationName !== 'snackbar-closing') return;
+            snackbar.removeEventListener('animationend', onAnimationEnd);
+            snackbar.dataset.state = 'closed';
+            snackbar.hidePopover();
+            resolve(undefined);
+        }
+        snackbar.addEventListener('animationend', onAnimationEnd);
+        snackbar.dataset.state = 'closing';
     });
 }
 setTimeout(() => { snackbar("Hi, welcome!", 2); }, 700);
