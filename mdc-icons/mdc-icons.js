@@ -179,7 +179,9 @@ const setMdcIconsUsed = new Set();
 const setMdcIconsMustHave = new Set();
 const setMdcIconsAlways = new Set();
 
-setMdcIconsAlways.add("edit_off"); // FIX-ME: Do I still need this?
+export function getAlwaysIcons() {
+    return [...setMdcIconsAlways];
+}
 
 /**
  * @param {string} iconName 
@@ -257,35 +259,37 @@ export async function initCollectIcons(mustHaveIcons = []) {
         }
         setMdcIconsAlways.add(iconName);
     }
-    // await Promise.all([
     addToAways("add"); // beer.css
     addToAways("cancel"); // beer.css
     addToAways("check"); // beer.css
-    addToAways("check_box"); // beer.css
-    addToAways("check_box_outline_blank"); // beer.css
+    addToAways("clear"); // beer.css
     addToAways("content_copy"); // beer.css
     addToAways("close"); // beer.css
     addToAways("delete"); // beer.css
     addToAways("download"); // beer.css
     addToAways("upload"); // beer.css
-    addToAways("edit"); // FIX-ME: Do I still need this?
-    addToAways("edit_off"); // FIX-ME: Do I still need this?
-    addToAways("error"); // FIX-ME: Do I still need this?
+    addToAways("edit"); // Nice
+    addToAways("edit_off"); // Nice
+    addToAways("error"); // Nice
     addToAways("expand_more"); // Used in CSS for <details>/<summary>
-    addToAways("favorite"); // Used in CSS for <details>/<summary>
-    addToAways("help"); // Used in CSS for <details>/<summary>
-    addToAways("indeterminate_check_box"); // beer.css
+    addToAways("favorite"); // Nice
+    addToAways("help"); // Nice
     addToAways("info"); // beer.css
     addToAways("menu"); // beer.css
-    addToAways("radio_button_checked"); // beer.css
-    addToAways("radio_button_unchecked"); // beer.css
-    addToAways("radio_button_unchecked"); // beer.css
+    addToAways("remove"); // beer.css
     addToAways("search"); // beer.css
     addToAways("settings"); // beer.css
     addToAways("share"); // beer.css
+    addToAways("sort"); // beer.css
     addToAways("sync"); // beer.css
     addToAways("warning"); // beer.css
-    // ]);
+
+    addToAways("check_box"); // beer.css
+    addToAways("check_box_outline_blank"); // beer.css
+    addToAways("indeterminate_check_box"); // beer.css
+    addToAways("radio_button_checked"); // beer.css
+    addToAways("radio_button_unchecked"); // beer.css
+
 
     // const fontIcon = getFontIconCSSvar();
     // const rec = await getFontIconRec(fontIcon);
@@ -1109,7 +1113,7 @@ export async function getFontIconRec(fontIconFaceName) {
             rec.isFallback = true;
             rec.url = fallbackUrl
             return rec;
-            // break;
+        // break;
         default:
             // const defaultUrl = "https://fonts.googleapis.com/css2?family=Material+Symbols+"
             const defaultUrl = "https://fonts.googleapis.com/css2?family=" + fontIconFaceName

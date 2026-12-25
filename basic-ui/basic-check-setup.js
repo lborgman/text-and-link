@@ -673,6 +673,7 @@ async function doTheTestsInternal(dv) {
         /** @param {boolean} isGlobalFont */
         function updateAllIcons(isGlobalFont) {
             divTestIcons.textContent = "";
+            /*
             [
                 "add",
                 "add_link",
@@ -703,9 +704,9 @@ async function doTheTestsInternal(dv) {
                 "visibility",
                 "visibility_off",
                 "warning"
-                /*
-                */
             ]
+            */
+            modMdcIcons.getAlwaysIcons()
                 .forEach(n => insertIconForTest(n, isGlobalFont));
         }
 
