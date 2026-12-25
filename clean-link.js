@@ -939,8 +939,7 @@ btnSettings.addEventListener("click", handleSettingsClick);
 /** * @param {MouseEvent} evt - The click event object.  */
 async function handleSettingsClick(evt) {
     evt.stopPropagation();
-    console.log("handleSettingsClick");
-
+    // console.log("handleSettingsClick");
     dialogColorTheme();
 }
 
@@ -980,7 +979,7 @@ function dialogColorTheme() {
     inpColor.id = "inp-color";
     colorPicker.id = "color-picker";
 
-    wrapperDoubleColors.funInitColor(currentTheme.color);
+    if ("string" == typeof currentTheme.color) { wrapperDoubleColors.funInitColor(currentTheme.color); }
 
     const lblColor = mkElt("label", { class: "label-selection-row" }, [
         mkElt("span", { style: "font-weight:bold; font-size:1.15rem;" }, "Seed Color:"),

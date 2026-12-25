@@ -1002,10 +1002,10 @@ let snackbarQueue = Promise.resolve();
  * @return {PromHideSnackbar}
  */
 function mkPromHideSnackbar(secDur) {
-    console.log("mkPromHideSnackbar:", secDur);
+    // console.log("mkPromHideSnackbar:", secDur);
     promHideSnackbar = new Promise(resolve => {
         function ready() {
-            console.log("mkPromHideSnackbar: ready", secDur);
+            // console.log("mkPromHideSnackbar: ready", secDur);
             void hideSnackbar().then(() => resolve(secDur));
         }
         setTimeout(ready, secDur * 1000);
@@ -1030,7 +1030,7 @@ export function waitSeconds(sec) {
  * @param {number} secDur
  */
 async function showSnackbar(msg, secDur) {
-    console.warn("%cshowSnackbar", "color:red;", secDur, msg);
+    // console.warn("%cshowSnackbar", "color:red;", secDur, msg);
     if (secDur > 30) {
         console.error(`showSnackbar, secDur==${secDur} > 30`);
         debugger;
@@ -1040,8 +1040,12 @@ async function showSnackbar(msg, secDur) {
     const eltMsg = (typeof msg == "string") ? mkElt("div", undefined, msg) : msg;
     snackbar.appendChild(eltMsg);
     snackbar.showPopover();
-    void snackbar.offsetWidth;
+    // void snackbar.offsetWidth;
     await new Promise(resolve => {
+        /**
+         * @param {AnimationEvent} event
+         * @returns {void}
+         */
         function onAnimationEnd(event) {
             if (event.animationName !== 'snackbar-opening') return;
             snackbar.removeEventListener('animationend', onAnimationEnd);
@@ -1056,8 +1060,13 @@ async function showSnackbar(msg, secDur) {
 
 function hideSnackbar() {
     const snackbar = getEltSnackbar();
-    console.log("%chideSnackbar", "font-size:18px", snackbar);
+    // console.log("%chideSnackbar", "font-size:18px", snackbar);
     return new Promise(resolve => {
+        /**
+         * 
+         * @param {AnimationEvent} event
+         * @returns {void}
+         */
         function onAnimationEnd(event) {
             if (event.animationName !== 'snackbar-closing') return;
             snackbar.removeEventListener('animationend', onAnimationEnd);

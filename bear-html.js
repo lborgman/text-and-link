@@ -432,8 +432,18 @@ export function createSlider(rawOpts = {
     );
     input.setAttribute('is', 'bear-slider'); // only if you want CSS like input[is="bear-slider"] to match
 
-    const Registered = customElements.get('bear-slider');
-    console.log({ Registered });
+    // FIX-ME: I do not know if checking "customElements.get()" can be useful?
+    //    Except to check that the custom element is regiestered, of course.
+    //
+    //    I have not tried using <bear-slider> in HTML.
+    //    Using bear-slider through JavaScript works:
+    //      const sli1 = modBear.createSlider({
+    //          min: 2, max: 8, step: 1, value: 4, showBubble: true,
+    //      });
+    //      mkElt("div", undefined, sli1.container);
+    //
+    // const Registered = customElements.get('bear-slider');
+    // console.log({ Registered });
 
 
     input.type = 'range';
