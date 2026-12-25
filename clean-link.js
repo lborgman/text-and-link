@@ -30,8 +30,9 @@ const modBasicUI =
     // instead of the import map!
     (await import("./basic-ui/new-basic-ui.js"));
 // debugger;
-// await modBasicUI.initCollectMdcIcons(["add_link"]);
-await modBasicUI.initCollectMdcIcons(["add_link"], "NOT dev");
+
+await modBasicUI.initCollectMdcIcons(["add_link"]);
+// await modBasicUI.initCollectMdcIcons(["add_link"], "NOT dev");
 
 /**
  * @type {{

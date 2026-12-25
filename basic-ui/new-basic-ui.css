@@ -421,7 +421,7 @@ label:not(.native):has(> input[type="radio"])>input {
 
 
 /* Radio icon.  */
-/* We need class .native for basic-check-setup.js
+/* We need class .native for basic-check-setup.js */
 
 label:not(.native):has(> input[type="radio"])::before {
     content: "radio_button_unchecked";

@@ -434,6 +434,7 @@ export function createSlider(rawOpts = {
 
     // FIX-ME: I do not know if checking "customElements.get()" can be useful?
     //    Except to check that the custom element is regiestered, of course.
+    //    However extending built-in elements are already checked in modCustElts.withSafeInit.
     //
     //    I have not tried using <bear-slider> in HTML.
     //    Using bear-slider through JavaScript works:
@@ -514,21 +515,10 @@ export function createSlider(rawOpts = {
     return { container, input, funInit };
 }
 
-//// Here you must specify which native tag you are extending
-try {
-    customElements.define('bear-slider', BearSliderElement, { extends: 'input' });
-    // BearTabs
-    customElements.define('bear-tabs', BearTabs, { extends: 'div' });
-} catch (error) {
-    if (error instanceof DOMException && error.name === 'NotSupportedError') {
-        const msg = 'Customized built-in elements are unsupported in Safari.';
-        console.error(msg);
-        debugger;
-        throw Error(msg);
-    } else {
-        throw error;
-    }
-}
+//// Specify which native tag we are extending
+// (Test for extending native tags are done in custom-elts-helpers.js)
+customElements.define('bear-slider', BearSliderElement, { extends: 'input' });
+customElements.define('bear-tabs', BearTabs, { extends: 'div' });
 
 
 
