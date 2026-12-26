@@ -23,6 +23,10 @@ const cssDebugVisual = `
             font-size: 1.3rem;
             margin-bottom: 10px;
         }
+        h4 {
+            font-size: 1.15rem;
+            margin-bottom: 5px;
+        }
 
         summary {
             color: #fff9;
@@ -141,9 +145,29 @@ const detailsTestButton = () => mkElt("details", { id: "test-button" }, [
 ]);
 
 // ---- test-icons block ----
-const detailsTestIcons = () => mkElt("details", { id: "test-icons", open: "" }, [
+const detailsTestIcons = () => mkElt("details", { id: "test-icons", NOopen: "" }, [
     mkElt("summary", undefined, "test-icons"),
     // mkElt("div", undefined, [])
+]);
+
+const btnError = mkElt("button", undefined, "Test Error");
+// container.appendChild(btnError);
+btnError.addEventListener("click", evt => {
+    evt.stopPropagation();
+    // setTimeout(() => badFun(), 1000);
+    void testBadFun();
+    async function testBadFun() {
+        badFun();
+    }
+});
+
+const detailsTestError = () => mkElt("details", { id: "test-error", NOopen: "" }, [
+    mkElt("summary", undefined, "test-error"),
+    // Test Error
+    mkElt("p", undefined, [
+        mkElt("div", undefined, "This should popup an error dialog:"),
+        btnError
+    ])
 ]);
 
 
@@ -220,11 +244,15 @@ const divSurfaceVariant = () => mkElt("div", {
         id: "testVisual-result",
         style: "display:none; background-color:yellow; color:red; padding:8px; border-radius: 0;"
     }),
-    // Sorted:
-    detailsTestButton(),
+    // Not Sorted:
+    mkElt("h3", undefined, "Included files:"),
+    detailsTestError(),
     detailsCheckbox(),
-    detailsTestIcons(),
     detailsRadio(),
+    detailsTestIcons(),
+
+    mkElt("h3", undefined, "Bear elements:"),
+    detailsTestButton(),
     detailsTestSliders(),
     detailsSwitch(),
     detailsTestTabs(),

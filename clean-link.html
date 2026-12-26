@@ -459,6 +459,7 @@
                     evt.stopPropagation();
                     modCheck.checkSetupDialog();
                 });
+                /*
                 const btnError = mkElt("button", undefined, "Test Error");
                 container.appendChild(btnError);
                 btnError.addEventListener("click", evt => {
@@ -469,15 +470,18 @@
                         badFun();
                     }
                 });
+                */
+                /*
                 const btnFontIcon = mkElt("button", undefined, "Test --font-icon");
                 container.appendChild(btnFontIcon);
                 btnFontIcon.addEventListener("click", async evt => {
                     evt.stopPropagation();
-                    // const modBasicUI = /** @type {BasicUiModule} */ (await import("basic-ui"));
-                    const modBasicUI = /** @type {BasicUiModule} */ (await import("./basic-ui/new-basic-ui.js"));
+                    // const modBasicUI = /** @type {BasicUiModule} * / (await import("basic-ui"));
+                    const modBasicUI = /** @type {BasicUiModule} * / (await import("./basic-ui/new-basic-ui.js"));
                     // debugger;
                     modBasicUI.dialogFontIcon();
                 });
+                */
 
 
             }

@@ -19,7 +19,6 @@ function isIconStyle(iconStyle) {
 // let mdcIconsClass = "";
 
 /** @type {Set<string>} */
-// let setKnownIconNames = await getMaterialSymbolNames();
 let setKnownIconNames;
 
 
