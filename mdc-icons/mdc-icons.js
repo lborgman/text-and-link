@@ -177,7 +177,58 @@ async function showBtnMdcIconsStatus() {
 
 const setMdcIconsUsed = new Set();
 const setMdcIconsMustHave = new Set();
-const setMdcIconsAlways = new Set();
+
+/* @param {string} iconName @throws {Error} * /
+const addToAlways = (iconName) => {
+    // if (!isKnownIconName(iconName)) { throw Error(`Unknown iconName in always: "${iconName}"`); }
+    setMdcIconsAlways.add(iconName);
+}
+*/
+
+const setMdcIconsAlways = new Set(
+    [
+        "add", // beer.css
+        "cancel", // beer.css
+        "check", // beer.css
+        "clear", // beer.css
+        "content_copy", // beer.css
+        "close", // beer.css
+        "delete", // beer.css
+        "download", // beer.css
+        "upload", // beer.css
+        "edit", // Nice
+        "edit_off", // Nice
+        "error", // Nice
+        "expand_more", // Used in CSS for <details>/<summary>
+        "favorite", // Nice
+        "help", // Nice
+        "info", // beer.css
+        "menu", // beer.css
+        "remove", // beer.css
+        "search", // beer.css
+        "settings", // beer.css
+        "share", // beer.css
+        "sort", // beer.css
+        "sync", // beer.css
+        "warning", // beer.css
+
+        "check_box", // beer.css
+        "check_box_outline_blank", // beer.css
+        "indeterminate_check_box", // beer.css
+        "radio_button_checked", // beer.css
+        "radio_button_unchecked", // beer.css
+    ]);
+
+// await _checkIconsAlways(); // FIX-ME: when to check this?
+async function _checkIconsAlways() {
+    setKnownIconNames = await getMaterialSymbolNames();
+    setMdcIconsAlways.forEach(iconName => {
+        if (!isKnownIconName(iconName)) {
+            throw Error(`Unknown iconName in always: "${iconName}"`);
+        }
+    });
+}
+
 
 export function getAlwaysIcons() {
     return [...setMdcIconsAlways];
@@ -249,46 +300,6 @@ export async function initCollectIcons(mustHaveIcons = []) {
         setMdcIconsMustHave.add(icon);
     });
 
-    /**
-     * @param {string} iconName
-     * @throws {Error}
-     */
-    const addToAways = (iconName) => {
-        if (!isKnownIconName(iconName)) {
-            throw Error(`Unknown iconName in always: "${iconName}"`);
-        }
-        setMdcIconsAlways.add(iconName);
-    }
-    addToAways("add"); // beer.css
-    addToAways("cancel"); // beer.css
-    addToAways("check"); // beer.css
-    addToAways("clear"); // beer.css
-    addToAways("content_copy"); // beer.css
-    addToAways("close"); // beer.css
-    addToAways("delete"); // beer.css
-    addToAways("download"); // beer.css
-    addToAways("upload"); // beer.css
-    addToAways("edit"); // Nice
-    addToAways("edit_off"); // Nice
-    addToAways("error"); // Nice
-    addToAways("expand_more"); // Used in CSS for <details>/<summary>
-    addToAways("favorite"); // Nice
-    addToAways("help"); // Nice
-    addToAways("info"); // beer.css
-    addToAways("menu"); // beer.css
-    addToAways("remove"); // beer.css
-    addToAways("search"); // beer.css
-    addToAways("settings"); // beer.css
-    addToAways("share"); // beer.css
-    addToAways("sort"); // beer.css
-    addToAways("sync"); // beer.css
-    addToAways("warning"); // beer.css
-
-    addToAways("check_box"); // beer.css
-    addToAways("check_box_outline_blank"); // beer.css
-    addToAways("indeterminate_check_box"); // beer.css
-    addToAways("radio_button_checked"); // beer.css
-    addToAways("radio_button_unchecked"); // beer.css
 
 
     // const fontIcon = getFontIconCSSvar();

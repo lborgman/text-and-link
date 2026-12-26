@@ -73,6 +73,10 @@ On some devices you can send links directly to this app from any other applicati
 
 This framework consists of a couple of JavaScript and CSS files. All files can be loaded from JsDelivr using links like this:
 > https://cdn.jsdelivr.net/gh/lborgman/text-and-link@main/{path}/{file}
+
+You can for example do this:
+> m = await import("https://cdn.jsdelivr.net/gh/lborgman/text-and-link@main/basic-ui/basic-check-setup.js");
+
 <!--
   https://www.jsdelivr.com/tools/purge
   Create the list with mm4i:

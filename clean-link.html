@@ -463,13 +463,18 @@
                 container.appendChild(btnError);
                 btnError.addEventListener("click", evt => {
                     evt.stopPropagation();
-                    badFun();
+                    // setTimeout(() => badFun(), 1000);
+                    void testBadFun();
+                    async function testBadFun() {
+                        badFun();
+                    }
                 });
                 const btnFontIcon = mkElt("button", undefined, "Test --font-icon");
                 container.appendChild(btnFontIcon);
                 btnFontIcon.addEventListener("click", async evt => {
                     evt.stopPropagation();
-                    const modBasicUI = /** @type {BasicUiModule} */ (await import("basic-ui"));
+                    // const modBasicUI = /** @type {BasicUiModule} */ (await import("basic-ui"));
+                    const modBasicUI = /** @type {BasicUiModule} */ (await import("./basic-ui/new-basic-ui.js"));
                     // debugger;
                     modBasicUI.dialogFontIcon();
                 });
