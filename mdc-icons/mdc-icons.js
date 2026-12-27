@@ -1090,7 +1090,7 @@ export async function getFontIconRec(fontIconFaceName) {
             const woff2FileUrl = ff0.fontUrls[0];
             console.log({ woff2FileUrl });
             // @ts-ignore
-            const modBasic = await import("../basic-ui/new-basic-ui.js");
+            const modBasic = await import("../basic-ui/basic-ui.js");
             /** @type {FetchCheckResult} */
             const canFetch = await modBasic.canBeFetched(woff2FileUrl);
             if (canFetch.ok) {

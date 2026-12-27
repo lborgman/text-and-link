@@ -28,7 +28,7 @@ const modBasicUI =
     /** @type {BasicUIModule} */
     // clean-link.js is only in this project so we can use the path
     // instead of the import map!
-    (await import("./basic-ui/new-basic-ui.js"));
+    (await import("./basic-ui/basic-ui.js"));
 // debugger;
 
 await modBasicUI.initCollectMdcIcons(["add_link"]);

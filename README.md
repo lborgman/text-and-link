@@ -71,7 +71,7 @@ On some devices you can send links directly to this app from any other applicati
 
 ## A framework for using Beer CSS
 
-This framework consists of a couple of JavaScript and CSS files. All files can be loaded from JsDelivr using links like this:
+This framework consists of a couple of CSS and JavaScript files. Most files can be loaded from JsDelivr using links like this:
 > https://cdn.jsdelivr.net/gh/lborgman/text-and-link@main/{path}/{file}
 
 You can for example do this:
@@ -85,13 +85,15 @@ You can for example do this:
 
 ### CSS
 
+This library is sort of an add-on to Beer CSS. If you want to you can just add the two CSS files to your project. However you also needs the MDC icons from Google. (More about that later.)
+
 #### beer.css
 
 You can load it directly from Beer CSS repository through JsDelivr. It should be loaded before the CSS file below.
 
-#### [basic-ui/new-basic-ui.css](https://github.com/lborgman/text-and-link/blob/main/basic-ui/new-basic-ui.css)
+#### [basic-ui/basic-ui.css](https://github.com/lborgman/text-and-link/blob/main/basic-ui/basic-ui.css)
 
-This file contains CSS for _new-basic-ui.js_. (You may perhaps find some rules opiniated. You can override them yourself.)  It overrides some CSS rules from Beer. It also contains CSS rules that allows you to just write **\<input type="checkbox">**, etc and still get the \<input> styled the Beer CSS way.
+This file contains CSS for _basic-ui.js_. (You may perhaps find some rules opiniated. You can override them yourself.)  It overrides some CSS rules from Beer. It also contains CSS rules that allows you to just write **\<input type="checkbox">**, etc and still get the \<input> styled the Beer CSS way.
 
 ### --font-icon - select icon font source
 

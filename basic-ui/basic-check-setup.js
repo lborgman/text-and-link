@@ -8,7 +8,7 @@
 // ts-ignore
 // const modBasic = await import("basic-ui");
 const modBasic = await import(
-    (new URL("./new-basic-ui.js", import.meta.url)).href);
+    (new URL("./basic-ui.js", import.meta.url)).href);
 // const modBear = await import("bear-html");
 const modBear = await import(
     (new URL("../bear-html.js", import.meta.url)).href);
