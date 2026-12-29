@@ -1159,21 +1159,6 @@ export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
 
     /** @type {ModMdcIcons} */
     const modMdcIcons = await getModMdcIcon();
-    /*
-    const fontIconCssVar = OLDmodMdcIcons.getFontIconCSSvar();
-    // const fontIconCssVar = "Material Symbols Subset";
-    const rec = await OLDmodMdcIcons.getFontIconRec(fontIconCssVar);
-    console.log(rec); // FIX-ME:
-    // debugger;
-    const displayingIcons = rec.isSubset ? "icons in your subset file" : "all icons";
-    const snack = mkElt("div", undefined, [
-        mkElt("div", undefined, `Collecting used icons`),
-        mkElt("div", undefined, `- displaying ${displayingIcons}`),
-    ]);
-    setTimeout(() => {
-        snackbar(snack, 10);
-    }, 2000);
-    */
     await modMdcIcons.initCollectIcons(mustHaveIcons);
 }
 
@@ -1350,12 +1335,13 @@ export async function dialogFontIcon() {
         const eltLabel = mkElt("label", undefined, [eltRad, altName]);
         divAlts.appendChild(eltLabel);
     }
-    const fontFaces = [
-        "Material Symbols Subset",
+    const OLDfontFaces = [
         "Material Symbols Outlined",
         "Material Symbols Rounded",
         "Material Symbols Sharp",
+        "Material Symbols Subset",
     ];
+    const fontFaces = modMdcIcons.getKnownIconFamilies();
     fontFaces.forEach(ff => {
         addAlt(ff);
     });

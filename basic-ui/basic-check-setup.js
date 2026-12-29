@@ -659,14 +659,12 @@ async function doTheTestsInternal(dv) {
             lbl.style.marginLeft = "5px";
             divTestIconsRad.appendChild(lbl);
         }
+
         // --font-icon
-        const fontFaces = [
-            "Material Symbols Basic-UI Subset",
-            "Material Symbols Outlined",
-            "Material Symbols Rounded",
-            "Material Symbols Sharp",
-        ];
-        fontFaces.forEach(ff => addRadIconStyle(ff));
+        const fontFaces =
+            modMdcIcons.getKnownIconFamilies();
+        fontFaces.forEach(
+            /** @param {string} ff */ (ff) => addRadIconStyle(ff));
 
 
         const divTestIconsInfo = mkElt("div");

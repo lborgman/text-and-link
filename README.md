@@ -85,11 +85,10 @@ You can for example do this:
 
 ### CSS
 
-This library is sort of an add-on to Beer CSS. If you want to you can just add the two CSS files to your project. However you also needs the MDC icons from Google. (More about that later.)
+This library is sort of an add-on to Beer CSS. If you want to you can just add the two CSS files to your project. Note the order of the files! (You also needs the MDC icons from Google. More about that later.)
 
-#### beer.css
-
-You can load it directly from Beer CSS repository through JsDelivr. It should be loaded before the CSS file below.
+> \<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/beer.css" crossorigin="anonymous">
+> \<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lborgman/text-and-link@main/basic-ui/basic-ui.css" crossorigin="anonymous">
 
 #### [basic-ui/basic-ui.css](https://github.com/lborgman/text-and-link/blob/main/basic-ui/basic-ui.css)
 
@@ -104,9 +103,12 @@ The icons used here are from Google Material Symbols font. They can have three s
 * Material Symbols Outlined (default)
 * Material Symbols Rounded
 * Material Symbols Sharp
-* Material Symbols Subset (smaller, but probably not useful)
 
 They look pretty much the same so most people do not care. If you happen to care you can fine tune them even more. See the .css files to figure out how.
+
+The three choices above are about 1MB each. You can load a smaller subset:
+
+* Material Symbols Subset (This is Beer CSS subset)
 
 To choose between those just set --font-icon to the desired name.  (You can set it both from CSS and JavaScript.)
 

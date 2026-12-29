@@ -153,6 +153,7 @@ async function showBtnMdcIconsStatus() {
     const recUsed = await getFontIconRec(fontIconCssVar);
     console.warn(recUsed); // FIX-ME:
     const recWoffFile = await getFontIconRec("Material Symbols Subset");
+    // const recWoffFile = await getFontIconRec("Material Symbols App Subset");
     console.log(recWoffFile); // FIX-ME:
     // debugger;
     const displayingIcons = recUsed.isSubset ? "in .woff2" : "all";
@@ -943,14 +944,32 @@ async function _setFontIconFamily(subsetUrl) {
     }
 }
 
+
 const knownIconFamilies = [
-    "Material Symbols Subset",
-    "Material Symbols Basic-UI Subset",
     "Material Symbols Outlined",
     "Material Symbols Rounded",
     "Material Symbols Sharp",
+    "Material Symbols Subset",
+    "Material Symbols Basic-UI Subset",
+    "Material Symbols App Subset",
 ];
 Object.freeze(knownIconFamilies);
+export function getKnownIconFamilies() { return [...knownIconFamilies]; }
+
+/** @type {string[]} */
+const foundIconFamilies = [];
+/**
+ * Look in sheets
+ * @returns {string[]}
+ * @throws {Error}
+ */
+export function getFoundIconFamilies() {
+    if (0 == foundIconFamilies.length) {
+        throw Error("Icon families has not been fetched yet.");
+    }
+    return [...foundIconFamilies];
+}
+
 
 /** @param {string} fontFamily */
 export function setFontIconCSSvar(fontFamily) {
@@ -1041,7 +1060,9 @@ export async function getFontIconRec(fontIconFaceName) {
     /** @type {FontIconSuccess} */
     const rec = { fontIcon: fontIconFaceName, isSubset: false };
     switch (shortName) {
+        case "Subset":
         case "Basic-UI Subset":
+        case "App Subset":
             rec.isSubset = true;
             const arrFF = await getLoadedFontUrls();
             console.log({ arrFF });
@@ -1137,10 +1158,19 @@ export async function getFontIconRec(fontIconFaceName) {
 
 async function getLoadedFontUrls() {
     // 1. Wait for active fonts to finish loading
-    await document.fonts.ready;
+    const fontFaceSet = await document.fonts.ready;
+    console.warn("getLoadedFontUrls", fontFaceSet);
+    debugger;
+
 
     // 2. Collect details of fonts that actually loaded
-    const loadedFonts = [...document.fonts].filter((f) => f.status === 'loaded');
+    // const loadedFonts = [...document.fonts].filter((f) => f.status === 'loaded');
+    const loadedFonts = [...fontFaceSet].filter(
+        (f) => {
+            // debugger;
+            console.log(f.family, f.status);
+            f.status === 'loaded';
+        });
     const results = [];
 
     // 3. Loop through all loaded .css files
@@ -1164,6 +1194,8 @@ async function getLoadedFontUrls() {
                 const weight = rule.style.getPropertyValue('font-weight') || '400';
                 const style = rule.style.getPropertyValue('font-style') || 'normal';
                 const src = rule.style.getPropertyValue('src');
+
+                // foundIconFamilies.push(family)
 
                 // Check if this specific @font-face matches a font in document.fonts
                 const isLoaded = loadedFonts.some(
@@ -1200,7 +1232,7 @@ async function getLoadedFontUrls() {
  * @param {string} familyName
  * @returns {string[]}
  */
-function getIconFontUrls(familyName) {
+function OLDgetIconFontUrls(familyName) {
     const urls = [];
 
     for (const sheet of document.styleSheets) {
@@ -1227,3 +1259,152 @@ function getIconFontUrls(familyName) {
     return urls;
 }
 
+
+
+/**
+ * Checks URLs referenced by matching CSS @font-face rules.
+ *
+ * @typedef {Object} FontUrlCheckResult
+ * @property {string} family Font-family name declared by the rule.
+ * @property {string} url Font URL, or a placeholder for an inline data URI.
+ * @property {boolean} ok Whether the request completed successfully.
+ * @property {number|string} status HTTP status, or an error message.
+ */
+
+
+/**
+ * @typedef {Object} RecFontFaceRule
+ * @property {string} sheet
+ * @property {string} family
+ * @property {string[]} srcUrls
+*/
+
+/** @type {Map<string, RecFontFaceRule>} */
+const collectedFontFaceRules = new Map();
+function collectFontFaceRules() {
+    // debugger;
+    for (const sheet of document.styleSheets) {
+        /** @type {CSSRuleList} */
+        let rules;
+        try {
+            // const ownerNode = sheet.ownerNode;
+            // console.log("%cownerNode:", "font-size:18px", ownerNode);
+            rules = sheet.cssRules;
+        } catch {
+            console.warn('%cSkipped cross-origin stylesheet (no CORS):', "color:red;font-size:18px;", sheet.href);
+            continue;
+        }
+
+        const baseUrl = sheet.href || document.baseURI;
+
+        for (const rule of rules) {
+            if (!(rule instanceof CSSFontFaceRule)) continue;
+
+            const family = rule.style.getPropertyValue('font-family').replace(/['"]/g, '').trim();
+            // if (family != fontFaceFamily) continue;
+
+            const src = rule.style.getPropertyValue('src');
+
+            const uniqueUrls = new Set(
+                [...src.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)]
+                    .map(match => new URL(match[1], baseUrl).href)
+            );
+
+            /** @type {RecFontFaceRule} */
+            const recFontFaceRule = {
+                family, uniqueUrls
+            }
+            if (collectedFontFaceRules.has(family)) {
+                throw Error(`Font face family redeclared: "${family}"`);
+            };
+            collectedFontFaceRules.set(family, recFontFaceRule);
+
+            /*
+            // FIX-ME:
+            for (const url of uniqueUrls) {
+                // Skip inline data: URIs
+                if (url.startsWith('data:')) {
+                    results.push({ family, url: 'data:... (inline)', ok: true, status: 200 });
+                    continue;
+                }
+            }
+            */
+        }
+
+    }
+}
+
+
+/**
+ * @param {string} fontFaceFamily
+ * @returns {Promise<FontUrlCheckResult[]>} The font URL check results.
+ */
+export async function checkFontUrls(fontFaceFamily) {
+    debugger;
+    /** @type {FontUrlCheckResult[]} */
+    const results = [];
+
+    for (const sheet of document.styleSheets) {
+        /** @type {CSSRuleList} */
+        let rules;
+        try {
+            // const ownerNode = sheet.ownerNode;
+            // console.log("%cownerNode:", "font-size:18px", ownerNode);
+            rules = sheet.cssRules;
+        } catch {
+            console.warn('%cSkipped cross-origin stylesheet (no CORS):', "color:red;font-size:18px;", sheet.href);
+            continue;
+        }
+
+        const baseUrl = sheet.href || document.baseURI;
+
+        for (const rule of rules) {
+            if (!(rule instanceof CSSFontFaceRule)) continue;
+
+            const family = rule.style.getPropertyValue('font-family').replace(/['"]/g, '').trim();
+            if (family != fontFaceFamily) continue;
+
+            const src = rule.style.getPropertyValue('src');
+
+            const uniqueUrls = new Set(
+                [...src.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)]
+                    .map(match => new URL(match[1], baseUrl).href)
+            );
+
+            for (const url of uniqueUrls) {
+                // Skip inline data: URIs
+                if (url.startsWith('data:')) {
+                    results.push({ family, url: 'data:... (inline)', ok: true, status: 200 });
+                    continue;
+                }
+
+                try {
+                    let res = await fetch(url, { method: 'HEAD' });
+                    // Some CDNs reject HEAD with 405; retry with GET if needed
+                    if (res.status === 405) {
+                        res = await fetch(url, { method: 'GET' });
+                    }
+                    results.push({ family, url, ok: res.ok, status: res.status });
+                } catch (err) {
+                    // Network failure or missing Access-Control-Allow-Origin header on the font file
+                    results.push({
+                        family,
+                        url,
+                        ok: false,
+                        status: err instanceof Error ? err.message : String(err)
+                    });
+                }
+            }
+        }
+
+    }
+
+    console.table(results);
+    return results;
+}
+
+
+// void checkFontUrls("my family");
+collectFontFaceRules();
+console.log({ collectedFontFaceRules });
+debugger;
