@@ -152,9 +152,14 @@ async function showBtnMdcIconsStatus() {
     // const fontIconCssVar = "Material Symbols Subset";
     const recUsed = await getFontIconRec(fontIconCssVar);
     console.warn(recUsed); // FIX-ME:
-    const recWoffFile = await getFontIconRec("Material Symbols Subset");
+    debugger;
+
+    // const r = await getFontfaceUsedUrl(fontIconCssVar);
+    // console.warn(r); // FIX-ME:
+
+    // const recWoffFile = await getFontIconRec("Material Symbols Subset");
     // const recWoffFile = await getFontIconRec("Material Symbols App Subset");
-    console.log(recWoffFile); // FIX-ME:
+    // console.log(recWoffFile); // FIX-ME:
     // debugger;
     const displayingIcons = recUsed.isSubset ? "in .woff2" : "all";
 
@@ -1053,62 +1058,45 @@ function getSetNeededIcons() {
  * @return {Promise<FontIconRec>}
  */
 export async function getFontIconRec(fontIconFaceName) {
+    console.warn("getFontIconRec is obsolete");
     if (!fontIconFaceName.startsWith("Material Symbols ")) {
         throw Error(`fontIconName should start with "Material Symbols "`);
     }
+    /** @type {FontUrlCheckResult} */
+    const r = await getFontfaceUsedUrl(fontIconFaceName);
+    console.log(r);
+    const woff2FileUrl = r.url;
+    debugger;
     const shortName = fontIconFaceName.slice(17);
     /** @type {FontIconSuccess} */
-    const rec = { fontIcon: fontIconFaceName, isSubset: false };
+    const rec = {
+        fontIcon: fontIconFaceName,
+        isSubset: !["Outlined", "Rounded", "Sharp"].includes(shortName),
+        url: woff2FileUrl,
+    };
+    if (r.ok) {
+        const u = new URL("./woff-codepoints.js", import.meta.url);
+        const modWoffCodepoints = await import(u.href);
+        const info = await modWoffCodepoints.getWoff2Info(rec.url);
+        rec.woffInfo = info;
+        return rec;
+    } else {
+        console.warn(`${fontIconFaceName}: Could not fetch "${woff2FileUrl}"`);
+        const spanError = mkElt("span", undefined, [
+            `${fontIconFaceName}: Could not fetch `,
+            mkElt("a", {
+                href: woff2FileUrl,
+                style: "text-decoration:underline;"
+            }, woff2FileUrl),
+        ]);
+        rec.error = spanError;
+        return rec;
+    }
     switch (shortName) {
         case "Subset":
         case "Basic-UI Subset":
         case "App Subset":
-            rec.isSubset = true;
-            const arrFF = await getLoadedFontUrls();
-            console.log({ arrFF });
-            if (arrFF.length > 1) { debugger; }
-            if (arrFF.length < 1) {
-                debugger;
-                const urls = getIconFontUrls(fontIconFaceName);
-                console.log(urls);
-                if (urls.length == 0) {
-                    debugger;
-                }
-                const u0 = urls[0];
-                const u = new URL(u0);
-                if (u.host == location.host) {
-                    debugger;
-                    // const msg = `Can't find "${u0}"`;
-                    const spanError = mkElt("span", undefined, [
-                        mkElt("div", {
-                            style: `
-                                font-style:italic;
-                                padding: 8px 0;
-                                line-height: 1.1;
-                                `
-                        }, [
-                            "@font-face: ",
-                            fontIconFaceName
-                        ]),
-                        "ERROR: Could not find ",
-                        mkElt("a", {
-                            href: u0,
-                            style: "text-decoration:underline;"
-                        }, u0),
-                        " and no fallback",
-                    ]);
-
-                    return {
-                        fontIcon: rec.fontIcon,
-                        isSubset: true,
-                        error: spanError
-                    };
-                }
-                debugger;
-            }
-            const ff0 = arrFF[0];
-            console.log({ ff0 });
-            const woff2FileUrl = ff0.fontUrls[0];
+            debugger;
             console.log({ woff2FileUrl });
             // @ts-ignore
             const modBasic = await import("../basic-ui/basic-ui.js");
@@ -1156,108 +1144,7 @@ export async function getFontIconRec(fontIconFaceName) {
 }
 
 
-async function getLoadedFontUrls() {
-    // 1. Wait for active fonts to finish loading
-    const fontFaceSet = await document.fonts.ready;
-    console.warn("getLoadedFontUrls", fontFaceSet);
-    debugger;
 
-
-    // 2. Collect details of fonts that actually loaded
-    // const loadedFonts = [...document.fonts].filter((f) => f.status === 'loaded');
-    const loadedFonts = [...fontFaceSet].filter(
-        (f) => {
-            // debugger;
-            console.log(f.family, f.status);
-            f.status === 'loaded';
-        });
-    const results = [];
-
-    // 3. Loop through all loaded .css files
-    for (const sheet of document.styleSheets) {
-        // Skip inline <style> tags if you only care about external .css files
-        const cssFile = sheet.href;
-        if (!cssFile) continue;
-
-        let rules;
-        try {
-            rules = sheet.cssRules;
-        } catch (err) {
-            // Happens only if the .css file is on a different domain without CORS headers
-            console.warn(`Skipped cross-origin stylesheet: ${cssFile}`, err);
-            continue;
-        }
-
-        for (const rule of rules) {
-            if (rule instanceof CSSFontFaceRule) {
-                const family = rule.style.getPropertyValue('font-family').replace(/['"]/g, '').trim();
-                const weight = rule.style.getPropertyValue('font-weight') || '400';
-                const style = rule.style.getPropertyValue('font-style') || 'normal';
-                const src = rule.style.getPropertyValue('src');
-
-                // foundIconFamilies.push(family)
-
-                // Check if this specific @font-face matches a font in document.fonts
-                const isLoaded = loadedFonts.some(
-                    (f) => f.family.replace(/['"]/g, '').trim() === family
-                );
-
-                if (isLoaded && src) {
-                    // Extract URLs and resolve relative paths against the .css file's location
-                    const urls = [...src.matchAll(/url\(['"]?([^'")]+)['"]?\)/gi)].map(
-                        (match) => new URL(match[1], cssFile).href
-                    );
-
-                    results.push({
-                        family,
-                        weight,
-                        style,
-                        cssFile,
-                        fontUrls: urls,
-                    });
-                }
-            }
-        }
-    }
-
-    return results;
-}
-// Usage
-// getLoadedFontUrls().then(console.log);
-
-
-/**
- * Finds all resolved font URLs declared for a given @font-face family name.
- *
- * @param {string} familyName
- * @returns {string[]}
- */
-function OLDgetIconFontUrls(familyName) {
-    const urls = [];
-
-    for (const sheet of document.styleSheets) {
-        let rules;
-        try {
-            rules = sheet.cssRules; // Skip cross-origin stylesheets
-        } catch {
-            continue;
-        }
-
-        for (const rule of rules) {
-            if (rule instanceof CSSFontFaceRule) {
-                const family = rule.style.getPropertyValue('font-family').replaceAll(/['"]/g, '').trim();
-                if (family === familyName) {
-                    const src = rule.style.getPropertyValue('src');
-                    for (const match of src.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) {
-                        urls.push(new URL(match[1], sheet.href || document.baseURI).href);
-                    }
-                }
-            }
-        }
-    }
-
-    return urls;
-}
 
 
 
@@ -1274,8 +1161,9 @@ function OLDgetIconFontUrls(familyName) {
 
 /**
  * @typedef {Object} RecFontFaceRule
- * @property {string} sheet
+ * @property {CSSStyleSheet} sheet
  * @property {string} family
+ * @property {string} baseUrl
  * @property {string[]} srcUrls
 */
 
@@ -1309,13 +1197,14 @@ function collectFontFaceRules() {
                 [...src.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)]
                     .map(match => new URL(match[1], baseUrl).href)
             );
+            const srcUrls = [...uniqueUrls];
 
             /** @type {RecFontFaceRule} */
             const recFontFaceRule = {
-                family, uniqueUrls
+                family, srcUrls, baseUrl, sheet
             }
             if (collectedFontFaceRules.has(family)) {
-                throw Error(`Font face family redeclared: "${family}"`);
+                throw Error(`Font face family redeclared (running twice?): "${family}"`);
             };
             collectedFontFaceRules.set(family, recFontFaceRule);
 
@@ -1337,12 +1226,52 @@ function collectFontFaceRules() {
 
 /**
  * @param {string} fontFaceFamily
- * @returns {Promise<FontUrlCheckResult[]>} The font URL check results.
+ * @returns {Promise<FontUrlCheckResult>} The font URL check results.
  */
-export async function checkFontUrls(fontFaceFamily) {
-    debugger;
-    /** @type {FontUrlCheckResult[]} */
-    const results = [];
+export async function getFontfaceUsedUrl(fontFaceFamily) {
+    // debugger;
+    if (0 == collectedFontFaceRules.size) {
+        throw Error("FontFace records has not been collected");
+    }
+    const recFontFaceRule = collectedFontFaceRules.get(fontFaceFamily);
+    // console.log({ recFontFaceRule });
+    if (!recFontFaceRule) {
+        throw Error(`Did not find fontFace record for "${fontFaceFamily}"`);
+    }
+    // debugger;
+    const family = recFontFaceRule.family;
+    const srcUrls = recFontFaceRule.srcUrls;
+    for (const url of srcUrls) {
+        try {
+            let res = await fetch(url, { method: 'HEAD' });
+            // Some CDNs reject HEAD with 405; retry with GET if needed
+            if (res.status === 405) {
+                res = await fetch(url, { method: 'GET' });
+            }
+            const ret = { family, url, ok: res.ok, status: res.status };
+            // console.log("ret", ret);
+            // debugger;
+            return ret;
+            // results.push({ family, url, ok: res.ok, status: res.status });
+        } catch (err) {
+            // Network failure or missing Access-Control-Allow-Origin header on the font file
+            // results.push({
+            const ret = {
+                family,
+                url,
+                ok: false,
+                status: err instanceof Error ? err.message : String(err)
+            };
+            // console.log("ret", ret);
+            // debugger;
+            return ret;
+        }
+    }
+
+    // return;
+
+    //* @type {FontUrlCheckResult[]} */
+    // const results = [];
 
     for (const sheet of document.styleSheets) {
         /** @type {CSSRuleList} */
@@ -1404,7 +1333,25 @@ export async function checkFontUrls(fontFaceFamily) {
 }
 
 
-// void checkFontUrls("my family");
-collectFontFaceRules();
-console.log({ collectedFontFaceRules });
-debugger;
+async function testFontFaceRules() {
+    // void checkFontUrls("my family");
+    collectFontFaceRules();
+    console.log("collectedFontFaceRules:", collectedFontFaceRules);
+    // debugger;
+
+    /** @param {string} ffName */
+    const checkTheUrls = async (ffName) => {
+        const r = await getFontfaceUsedUrl(ffName);
+        console.log(r);
+    }
+    // await checkTheUrls("Material Symbols Outlined");
+    // await checkTheUrls("Material Symbols Subset");
+    // await checkTheUrls("Material Symbols App Subset");
+    // await checkTheUrls("Material Symbols Basic-UI Subset");
+    for (const ffName of collectedFontFaceRules.keys()) {
+        await checkTheUrls(ffName);
+    }
+
+}
+await testFontFaceRules();
+// debugger;

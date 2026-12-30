@@ -46,7 +46,7 @@
  *   snackbar: (msg: string | HTMLDivElement, secDur?: number) => void,
  *   openDialog: (dialog: HTMLDialogElement) => void,
  *   closeDialog: (dialog: HTMLDialogElement) => void,
- *   initCollectMdcIcons: (mustHaveIcons: string[], developerHost: string) => Promise<void>,
+ *   initCollectMdcIcons: (mustHaveIcons: string[], developerHost?: string) => Promise<void>,
  *   getMdcIconClass: () => string,
  *   mkMdcIcon: (iconName: string) => HTMLSpanElement,
  *   mkColorPickerSquare: () => HTMLInputElement,

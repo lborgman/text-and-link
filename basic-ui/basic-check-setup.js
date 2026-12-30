@@ -591,7 +591,10 @@ async function doTheTestsInternal(dv) {
             const woff2urlRec = await modMdcIcons.getFontIconRec(fontIconName);
 
             divTestIconsFontInfo.textContent = "";
-            if (fontIconName.endsWith("Subset")) {
+            // if (fontIconName.endsWith("Subset")) {
+            if (woff2urlRec.isSubset) {
+                // FIX-ME:
+                debugger;
                 divTestIconsFontInfo.appendChild(
                     mkElt("div",
                         { style: "font-style:italic;" },
@@ -733,7 +736,7 @@ async function doTheTestsInternal(dv) {
             ]
             */
             modMdcIcons.getAlwaysIcons()
-                .forEach(n => insertIconForTest(n, isGlobalFont));
+                .forEach( /** @param {string} n */ n => insertIconForTest(n, isGlobalFont));
         }
 
     }
