@@ -107,7 +107,8 @@
 
 
 /**
- * @typedef {Object} FetchCheckResult
+ * @typedef {Object} FetchHead405Result
+ * @property {string} url
  * @property {boolean} ok - `true` if the HTTP status is in the 200–299 range, otherwise `false`.
  * @property {number} status - The HTTP status code (e.g., 200, 404), or `0` if the request failed/timed out.
  */

@@ -1124,7 +1124,11 @@ export function closeDialog(dialog) {
 /** @return {Promise<ModMdcIcons>} */
 export async function getModMdcIcon() {
     // return (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
-    return import("../mdc-icons/mdc-icons.js");
+    // return import("../mdc-icons/mdc-icons.js");
+    // debugger;
+    const prom = import("../mdc-icons/mdc-icons.js");
+    // debugger;
+    return prom;
 }
 
 // const modMdcIcons = (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
@@ -1374,9 +1378,10 @@ export async function dialogFontIcon() {
  *
  * @param {string | URL} url - The target URL to check.
  * @param {number} [msTimeout=5000] - Maximum time in milliseconds to wait before aborting.
- * @returns {Promise<FetchCheckResult>} Resolves to an object containing `ok` and `status`.
+ * @returns {Promise<FetchHead405Result>} Resolves to an object containing `ok` and `status`.
  */
 export async function canBeFetched(url, msTimeout = 5000) {
+    const strUrl = ("string" == typeof url) ? url : url.href;
     try {
         const timeoutSignal = AbortSignal.timeout(msTimeout);
         const headResp = await fetch(url, {
@@ -1392,12 +1397,12 @@ export async function canBeFetched(url, msTimeout = 5000) {
             });
 
             abortController.abort();
-            return { ok: getResp.ok, status: getResp.status };
+            return { ok: getResp.ok, status: getResp.status, url: strUrl };
         }
 
-        return { ok: headResp.ok, status: headResp.status };
+        return { ok: headResp.ok, status: headResp.status, url: strUrl };
     } catch {
-        return { ok: false, status: 0 };
+        return { ok: false, status: 0, url: strUrl };
     }
 }
 

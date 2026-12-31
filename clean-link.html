@@ -49,10 +49,37 @@
     </script>
 
     <script src="clean-link.js" type="module"></script>
+    <!-- 
     <script>
+        console.log("%cSetting opacity = 0", "font-size:20px;");
         document.documentElement.style.opacity = '0';
         document.documentElement.style.transition = "opacity 0.7s ease";
+        {
+            const applyInitalColorTheme = async () => {
+                console.log("%capplyInitialColorTheme()", "font-size:20px;");
+                debugger;
+                try {
+                    // const modColortheme = await import("./clean-link.js");
+                    // console.log("modColorTheme", modColortheme);
+                    // debugger;
+                    // modColortheme.applyCurrentColorTeme();
+                    globalThis.BasicUI_ColorThemes;
+                    console.log("%cApplied color theme", "font-size:20px;");
+                } catch (err) {
+                    console.error("%cFailed to initialize color theme:", "font-size:20px;", err);
+                } finally {
+                    console.error("%cJust setting opacity", "font-size:20px;");
+                    document.documentElement.style.opacity = '1';
+                }
+            }
+            console.log("%cPreparing setting color theme", "font-size:20px;");
+            document.addEventListener("DOMContentLoaded", () => {
+                console.log("%cWill apply color theme", "font-size:20px;");
+                void applyInitalColorTheme();
+            });
+        }
     </script>
+     -->
 
 
     <!-- Asynchronous non-blocking CSS load -->

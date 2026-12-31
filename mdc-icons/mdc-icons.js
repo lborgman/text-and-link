@@ -1062,19 +1062,20 @@ export async function getFontIconRec(fontIconFaceName) {
     if (!fontIconFaceName.startsWith("Material Symbols ")) {
         throw Error(`fontIconName should start with "Material Symbols "`);
     }
-    /** @type {FontUrlCheckResult} */
-    const r = await getFontfaceUsedUrl(fontIconFaceName);
-    console.log(r);
-    const woff2FileUrl = r.url;
+    /** @type {FontFaceUrlRec} */
+    const urlInfo = await getFontFaceUrlInfo(fontIconFaceName);
+    console.log(urlInfo);
+    const woff2FileUrl = urlInfo.url;
     debugger;
     const shortName = fontIconFaceName.slice(17);
-    /** @type {FontIconSuccess} */
+    /** @type {FontIconRec} */
     const rec = {
         fontIcon: fontIconFaceName,
         isSubset: !["Outlined", "Rounded", "Sharp"].includes(shortName),
-        url: woff2FileUrl,
+        // url: woff2FileUrl,
+        urlInfo
     };
-    if (r.ok) {
+    if (urlInfo.ok) {
         const u = new URL("./woff-codepoints.js", import.meta.url);
         const modWoffCodepoints = await import(u.href);
         const info = await modWoffCodepoints.getWoff2Info(rec.url);
@@ -1100,7 +1101,7 @@ export async function getFontIconRec(fontIconFaceName) {
             console.log({ woff2FileUrl });
             // @ts-ignore
             const modBasic = await import("../basic-ui/basic-ui.js");
-            /** @type {FetchCheckResult} */
+            /** @type {FetchHead405Result} */
             const canFetch = await modBasic.canBeFetched(woff2FileUrl);
             if (canFetch.ok) {
                 rec.url = woff2FileUrl;
@@ -1151,11 +1152,13 @@ export async function getFontIconRec(fontIconFaceName) {
 /**
  * Checks URLs referenced by matching CSS @font-face rules.
  *
- * @typedef {Object} FontUrlCheckResult
+ * @typedef {Object} FontFaceUrlRec
  * @property {string} family Font-family name declared by the rule.
- * @property {string} url Font URL, or a placeholder for an inline data URI.
- * @property {boolean} ok Whether the request completed successfully.
- * @property {number|string} status HTTP status, or an error message.
+ * @property {FetchHead405Result} headResult
+ *
+ * property {string} url Font URL, or a placeholder for an inline data URI.
+ * property {boolean} ok Whether the request completed successfully.
+ * property {number|string} status HTTP status, or an error message.
  */
 
 
@@ -1223,12 +1226,14 @@ function collectFontFaceRules() {
     }
 }
 
+const uModBasic = new URL("../basic-ui/basic-ui.js", import.meta.url);
+const modBasic = await import(uModBasic.href);
 
 /**
  * @param {string} fontFaceFamily
- * @returns {Promise<FontUrlCheckResult>} The font URL check results.
+ * @returns {Promise<FontFaceUrlRec>} The font URL check results.
  */
-export async function getFontfaceUsedUrl(fontFaceFamily) {
+export async function getFontFaceUrlInfo(fontFaceFamily) {
     // debugger;
     if (0 == collectedFontFaceRules.size) {
         throw Error("FontFace records has not been collected");
@@ -1242,31 +1247,16 @@ export async function getFontfaceUsedUrl(fontFaceFamily) {
     const family = recFontFaceRule.family;
     const srcUrls = recFontFaceRule.srcUrls;
     for (const url of srcUrls) {
-        try {
-            let res = await fetch(url, { method: 'HEAD' });
-            // Some CDNs reject HEAD with 405; retry with GET if needed
-            if (res.status === 405) {
-                res = await fetch(url, { method: 'GET' });
-            }
-            const ret = { family, url, ok: res.ok, status: res.status };
-            // console.log("ret", ret);
-            // debugger;
-            return ret;
-            // results.push({ family, url, ok: res.ok, status: res.status });
-        } catch (err) {
-            // Network failure or missing Access-Control-Allow-Origin header on the font file
-            // results.push({
-            const ret = {
-                family,
-                url,
-                ok: false,
-                status: err instanceof Error ? err.message : String(err)
-            };
-            // console.log("ret", ret);
-            // debugger;
+        /** @type {FetchHead405Result} */
+        const headResult = await modBasic.canBeFetched(url);
+        if (headResult.ok) {
+            /** @type {FontFaceUrlRec} */
+            const ret = { family, headResult }
             return ret;
         }
+        continue;
     }
+    return { family }
 
     // return;
 
@@ -1341,7 +1331,7 @@ async function testFontFaceRules() {
 
     /** @param {string} ffName */
     const checkTheUrls = async (ffName) => {
-        const r = await getFontfaceUsedUrl(ffName);
+        const r = await getFontFaceUrlInfo(ffName);
         console.log(r);
     }
     // await checkTheUrls("Material Symbols Outlined");

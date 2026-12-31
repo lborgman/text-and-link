@@ -74,18 +74,22 @@ function resetTheme() {
 
 /** @type {ColorTheme} */
 let currentTheme;
+/*
 {
-    /** @type {ColorTheme} */
+    /** @type {ColorTheme} * /
     const storedTheme = retrieveTheme();
+    debugger;
     if (storedTheme) {
         applyTheme(storedTheme);
     }
 }
+/*
 
 /**
  * @param {ColorTheme} theme 
  */
-function applyTheme(theme) {
+function OLDapplyTheme(theme) {
+    debugger;
     if (!theme) { console.error("no theme"); debugger; }
     const { color, dark, variant } = theme;
     currentTheme = theme;
@@ -936,6 +940,7 @@ btnSettings.title = "- Settings";
 // btnSettings.classList.add("md-xs");
 
 document.body.appendChild(btnSettings);
+console.log("btn-settings", btnSettings);
 btnSettings.addEventListener("click", handleSettingsClick);
 /** * @param {MouseEvent} evt - The click event object.  */
 async function handleSettingsClick(evt) {

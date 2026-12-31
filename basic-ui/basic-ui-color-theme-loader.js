@@ -103,15 +103,30 @@
  */
 
 /**
- * @typedef {'neutral'|'tonalSpot'|'vibrant'|'expressive'|'fidelity'|'content'|'fruitSalad'|'rainbow'|'monochrome'} M3SchemeVariant
+ * @typedef {(
+ *     'neutral'|'tonalSpot'|'vibrant'|'expressive'|'fidelity'
+ *     |'content'|'fruitSalad'|'rainbow'|'monochrome'
+ * )} M3SchemeVariant
  */
 /**
  * @typedef {{
  *   generateTheme: (baseInput: string, isDark?: boolean, variant?: M3SchemeVariant) => ColorThemeVariables,
- *   applyTheme: (colorTheme: ColorThemeVariables, targetElement?: HTMLElement) => void
+ *   applyTheme: (colorTheme: ColorThemeVariables, targetElement?: HTMLElement) => void,
+ *   retrieveTheme: () => ColorThemeSeed,
+ *   applyInitialTheme: () => void
  * }} BasicUI_ColorThemesAPI
  */
-
+/**
+ * @typedef {Object} ColorThemeSeed
+ * @property {string} color
+ * @property {boolean} dark
+ * @property {M3SchemeVariant} variant
+ */
+{
+    const s = location.href;
+    const storagePrefix = s.slice(0, s.lastIndexOf("/") + 1);
+    globalThis.keyColorTheme = `${storagePrefix}-theme`;
+}
 
 (function () {
     // console.log("basic-ui-color-themes-loader is here!!!");
@@ -141,7 +156,31 @@
             Object.entries(colorTheme).forEach(([prop, value]) => {
                 targetElement.style.setProperty(prop, value);
             });
+        },
+
+        /**
+         * Retrieved stored
+         * @returns {ColorThemeSeed}
+         */
+        retrieveTheme: function () {
+            const strJson = localStorage.getItem(globalThis.keyColorTheme);
+            if (strJson == null) {
+                // Default theme:
+                const color = "green";
+                const dark = true;
+                const variant = "vibrant";
+
+                return { color, dark, variant }
+            }
+            const objJson = JSON.parse(strJson)
+            return objJson;
+        },
+
+        applyInitialTheme: function () {
+            const { color, dark, variant } = this.retrieveTheme();
+            this.applyTheme(this.generateTheme(color, dark, variant));
         }
+
     };
 
     // Freeze the object to prevent any modifications, additions, or deletions
@@ -640,3 +679,12 @@
     }
 
 })();
+
+
+// BasicUI_ColorThemesGlobal
+document.documentElement.style.opacity = '0';
+document.documentElement.style.transition = "opacity 0.7s ease";
+document.addEventListener("DOMContentLoaded", () => {
+    document.documentElement.style.opacity = '1';
+    globalThis.BasicUI_ColorThemes.applyInitialTheme();
+});

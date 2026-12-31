@@ -12,6 +12,7 @@ interface BasicUI_ColorThemesGlobal {
         variant?: 'neutral'|'tonalSpot'|'vibrant'|'expressive'|'fidelity'|'content'|'fruitSalad'|'rainbow'|'monochrome'
     ) => BasicUI_ColorThemeVariables;
     applyTheme: (colorTheme: BasicUI_ColorThemeVariables, targetElement?: HTMLElement) => void;
+    applyInitialTheme: () => void;
 }
 
 interface BasicUI_ColorThemeVariables {
