@@ -38,7 +38,7 @@ const modBasicUI =
 // console.log("clean-link 2");
 
 await modBasicUI.initCollectMdcIcons(["add_link"]);
-console.log("clean-link 3");
+// console.log("clean-link 3");
 // await modBasicUI.initCollectMdcIcons(["add_link"], "NOT dev");
 
 /**
@@ -83,7 +83,7 @@ function resetTheme() {
  * @param {ColorThemeSeed} colorThemeSeed
  */
 function applyTheme(colorThemeSeed) {
-    console.warn("clean-link, applyTheme", colorThemeSeed);
+    // console.warn("clean-link, applyTheme", colorThemeSeed);
     // debugger;
     BasicUI_ColorThemes.applyThemeSeed(colorThemeSeed);
 }
@@ -934,7 +934,7 @@ btnSettings.title = "- Settings";
 // btnSettings.classList.add("md-xs");
 
 document.body.appendChild(btnSettings);
-console.log("btn-settings", btnSettings);
+// console.log("btn-settings", btnSettings);
 btnSettings.addEventListener("click", handleSettingsClick);
 /** * @param {MouseEvent} evt - The click event object.  */
 async function handleSettingsClick(evt) {

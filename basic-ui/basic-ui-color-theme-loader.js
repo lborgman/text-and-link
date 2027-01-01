@@ -155,9 +155,17 @@
          *  @param {HTMLElement} [targetElement]
          */
         applyTheme: function (colorTheme, targetElement = document.documentElement) {
-            // console.log("Applying color theme:", colorTheme);
+            checkIsColorTheme(colorTheme);
             Object.entries(colorTheme).forEach(([prop, value]) => {
+                const oldV = targetElement.style.getPropertyValue(prop);
                 targetElement.style.setProperty(prop, value);
+                /*
+                // if ("--primary-container" == prop) {
+                if ("--primary" == prop) {
+                    const newV = targetElement.style.getPropertyValue(prop);
+                    console.log("applyTheme", prop, `${oldV} => ${newV}`, colorTheme);
+                }
+                */
             });
         },
 
@@ -168,6 +176,7 @@
          */
         applyThemeSeed: function (colorThemeSeed, targetElement = document.documentElement) {
             checkIsColorThemeSeed(colorThemeSeed);
+            const { color, dark, variant } = colorThemeSeed;
             const colorTheme = this.generateTheme(color, dark, variant);
             this.applyTheme(colorTheme);
         },
@@ -428,6 +437,7 @@
     function generateMaterial3ThemePalette(baseInput, isDark = false, variant = 'tonalSpot') {
         // Convert color name or raw hex string to normalized 6-digit hex
         let hex = baseInput.startsWith("#") ? baseInput : colorNameToHex(baseInput);
+        // console.log("generateMaterial3ThemePalette", baseInput, hex);
         if (!hex) {
             throw TypeError(`Invalid color format or name: "${baseInput}"`);
         }
@@ -701,14 +711,25 @@
         return null;
     }
 
-    /**
-     * @param {any} obj 
-     */
+    /** @param {any} obj */
     function checkIsColorThemeSeed(obj) {
-        console.log("checkIsColorThemeSeed", obj);
-        // debugger;
+        // console.log("%ccheckIsColorThemeSeed", "font-size:20px;", obj);
+        if (!obj) {
+            console.error("checkIsColorThemeSeed", obj);
+            debugger;
+        }
         const objKeys = Object.keys(obj);
         if (3 != objKeys.length) {
+            const msg = "Not color theme seed";
+            console.error(msg, obj);
+            debugger;
+            throw Error(msg)
+        }
+    }
+    /** @param {any} obj */
+    function checkIsColorTheme(obj) {
+        const objKeys = Object.keys(obj);
+        if (35 != objKeys.length) {
             const msg = "Not color theme seed";
             console.error(msg, obj);
             debugger;
