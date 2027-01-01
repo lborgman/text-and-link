@@ -71,41 +71,27 @@ const myGlobal = /** @type {any} */ (globalThis);
  */
 function retrieveTheme() {
     // return /** @type {any} */ (globalThis).retrieveTheme();
-    return myGlobal.retrieveTheme();
+    // debugger;
+    return BasicUI_ColorThemes.retrieveThemeSeed();
 }
 function resetTheme() {
-    localStorage.removeItem(/** @type {any} */(globalThis).keyColorTheme);
-    currentTheme = retrieveTheme();
+    // localStorage.removeItem(/** @type {any} */(globalThis).keyColorTheme);
+    // currentTheme = retrieveTheme();
+    BasicUI_ColorThemes.resetTheme();
+}
+/**
+ * @param {ColorThemeSeed} colorThemeSeed
+ */
+function applyTheme(colorThemeSeed) {
+    console.warn("clean-link, applyTheme", colorThemeSeed);
+    // debugger;
+    BasicUI_ColorThemes.applyThemeSeed(colorThemeSeed);
 }
 
 
 /** @type {ColorTheme} */
-let currentTheme;
-/*
-{
-    /** @type {ColorTheme} * /
-    const storedTheme = retrieveTheme();
-    debugger;
-    if (storedTheme) {
-        applyTheme(storedTheme);
-    }
-}
-/*
+let currentTheme = retrieveTheme();
 
-/**
- * @param {ColorTheme} theme 
- */
-function OLDapplyTheme(theme) {
-    debugger;
-    if (!theme) { console.error("no theme"); debugger; }
-    const { color, dark, variant } = theme;
-    currentTheme = theme;
-    // @ts-ignore
-    const themePalette = BasicUI_ColorThemes.generateTheme(color, dark, variant);
-    // @ts-ignore
-    BasicUI_ColorThemes.applyTheme(themePalette);
-    document.documentElement.style.opacity = '1';
-}
 
 // console.log({ modBasicUI });
 // debugger;

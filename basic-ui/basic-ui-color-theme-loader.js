@@ -112,7 +112,10 @@
  * @typedef {{
  *   generateTheme: (baseInput: string, isDark?: boolean, variant?: M3SchemeVariant) => ColorThemeVariables,
  *   applyTheme: (colorTheme: ColorThemeVariables, targetElement?: HTMLElement) => void,
- *   retrieveTheme: () => ColorThemeSeed,
+ *   applyThemeSeed: (colorThemeSeed: ColorThemeSeed, targetElement?: HTMLElement) => void,
+ *   storeTheme: (colorTheme: ColorThemeSeed) => void,
+ *   retrieveThemeSeed: () => ColorThemeSeed,
+ *   resetTheme: () => void,
  *   applyInitialTheme: () => void
  * }} BasicUI_ColorThemesAPI
  */
@@ -146,7 +149,7 @@
             return generateMaterial3ThemePalette(baseInput, isDark, variant);
         },
 
-        /*
+        /**
          *  param {Record<string, string>} colorTheme - containing CSS custom properties.
          *  @param {ColorThemeVariables} colorTheme - containing CSS custom properties.
          *  @param {HTMLElement} [targetElement]
@@ -159,10 +162,21 @@
         },
 
         /**
+         *  param {Record<string, string>} colorTheme - containing CSS custom properties.
+         *  @param {ColorThemeSeed} colorThemeSeed - containing CSS custom properties.
+         *  @param {HTMLElement} [targetElement]
+         */
+        applyThemeSeed: function (colorThemeSeed, targetElement = document.documentElement) {
+            checkIsColorThemeSeed(colorThemeSeed);
+            const colorTheme = this.generateTheme(color, dark, variant);
+            this.applyTheme(colorTheme);
+        },
+
+        /**
          * Retrieved stored
          * @returns {ColorThemeSeed}
          */
-        retrieveTheme: function () {
+        retrieveThemeSeed: function () {
             const strJson = localStorage.getItem(globalThis.keyColorTheme);
             if (strJson == null) {
                 // Default theme:
@@ -175,9 +189,18 @@
             const objJson = JSON.parse(strJson)
             return objJson;
         },
-
+        /**
+         * @param {ColorThemeSeed} colorSeed 
+         */
+        storeTheme: function (colorSeed) {
+            const strJson = JSON.stringify(colorSeed);
+            localStorage.setItem(globalThis.keyColorTheme, strJson);
+        },
+        resetTheme: function () {
+            localStorage.deleteItem(globalThis.keyColorTheme);
+        },
         applyInitialTheme: function () {
-            const { color, dark, variant } = this.retrieveTheme();
+            const { color, dark, variant } = this.retrieveThemeSeed();
             this.applyTheme(this.generateTheme(color, dark, variant));
         }
 
@@ -676,6 +699,21 @@
         }
 
         return null;
+    }
+
+    /**
+     * @param {any} obj 
+     */
+    function checkIsColorThemeSeed(obj) {
+        console.log("checkIsColorThemeSeed", obj);
+        // debugger;
+        const objKeys = Object.keys(obj);
+        if (3 != objKeys.length) {
+            const msg = "Not color theme seed";
+            console.error(msg, obj);
+            debugger;
+            throw Error(msg)
+        }
     }
 
 })();
