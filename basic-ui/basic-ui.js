@@ -4,6 +4,8 @@ const BASIC_UI_VER = "0.0.01";
 logConsoleHereIs(`here is basic-ui.js, module,${BASIC_UI_VER}`);
 if (document.currentScript) throw Error("import .currentScript"); // is module
 
+// console.log("basic-ui 0");
+
 
 
 const backdropDuration = getRootCssVarMs("--backdrop-duration");
@@ -781,8 +783,9 @@ export function waitForLayoutSilence(elements) {
 }
 */
 
+// console.log("basic-ui MIDDLE");
 monitorVisualViewport();
-
+// console.log("basic-ui MIDDLE 2");
 
 
 /**
@@ -1078,6 +1081,7 @@ function hideSnackbar() {
         snackbar.dataset.state = 'closing';
     });
 }
+// console.log("basic-ui Hi, welcome");
 setTimeout(() => { snackbar("Hi, welcome!", 2); }, 700);
 // setTimeout(() => { snackbar("Sorry!", 2); }, 2000);
 /*
@@ -1131,9 +1135,11 @@ export async function getModMdcIcon() {
     return prom;
 }
 
+// console.log("basic-ui getModMdcIcon before");
 // const modMdcIcons = (location.hostname == "localhost") ? await import("../mdc-icons/mdc-icons.js") : undefined;
 /** @type {ModMdcIcons} */
 const modMdcIcons = await getModMdcIcon();
+// console.log("basic-ui getModMdcIcon after");
 
 
 /** @typedef {"Outlined" | "Rounded" | "Sharp"} IconStyle */
@@ -1553,3 +1559,5 @@ export async function onPublicInternet(msTimeOut = 3000) {
         clearTimeout(tmr);
     }
 }
+
+console.log("basic-ui END");

@@ -1,5 +1,7 @@
 // @ts-check
 
+// console.log("mdc-icons 0");
+
 // const myWoff2FileIconFontFamily = "mdc-icons.js MDC Symbols"; // FIX-ME:
 const myWoff2FileIconFontFamily = "Material Symbols Subset"; // FIX-ME:
 
@@ -115,6 +117,8 @@ Object.assign(btnWoff2.style, {
     padding: "8px"
 });
 
+// console.log("mdc-icons 1");
+
 // Light dismiss, Escape, Android back: keep the DOM in sync
 btnWoff2.addEventListener("toggle", () => {
     if (!btnWoff2.matches(":popover-open")) btnWoff2.remove();
@@ -152,7 +156,7 @@ async function showBtnMdcIconsStatus() {
     // const fontIconCssVar = "Material Symbols Subset";
     const recUsed = await getFontIconRec(fontIconCssVar);
     console.warn(recUsed); // FIX-ME:
-    debugger;
+    // debugger;
 
     // const r = await getFontfaceUsedUrl(fontIconCssVar);
     // console.warn(r); // FIX-ME:
@@ -179,6 +183,7 @@ async function showBtnMdcIconsStatus() {
     showBtnMdcIcons(elt);
 }
 
+// console.log("mdc-icons 2");
 
 const setMdcIconsUsed = new Set();
 const setMdcIconsMustHave = new Set();
@@ -920,6 +925,7 @@ function isWoff2Link(eltLink) {
 
 
 
+// console.log("mdc-icons 3");
 
 export function getMyWoff2FileFontFamily() {
     return myWoff2FileIconFontFamily;
@@ -1065,8 +1071,9 @@ export async function getFontIconRec(fontIconFaceName) {
     /** @type {FontFaceUrlRec} */
     const urlInfo = await getFontFaceUrlInfo(fontIconFaceName);
     console.log(urlInfo);
-    const woff2FileUrl = urlInfo.url;
-    debugger;
+    // const woff2FileUrl = urlInfo.url;
+    const woff2FileUrl = urlInfo.headResult.url;
+    // debugger;
     const shortName = fontIconFaceName.slice(17);
     /** @type {FontIconRec} */
     const rec = {
@@ -1075,14 +1082,15 @@ export async function getFontIconRec(fontIconFaceName) {
         // url: woff2FileUrl,
         urlInfo
     };
-    if (urlInfo.ok) {
+    if (urlInfo.headResult.ok) {
         const u = new URL("./woff-codepoints.js", import.meta.url);
         const modWoffCodepoints = await import(u.href);
-        const info = await modWoffCodepoints.getWoff2Info(rec.url);
+        // const url = rec.urlInfo.headResult.url;
+        const info = await modWoffCodepoints.getWoff2Info(woff2FileUrl);
         rec.woffInfo = info;
         return rec;
     } else {
-        console.warn(`${fontIconFaceName}: Could not fetch "${woff2FileUrl}"`);
+        console.warn(`${fontIconFaceName}: Could not fetch "${woff2FileUrl}"`, { urlInfo });
         const spanError = mkElt("span", undefined, [
             `${fontIconFaceName}: Could not fetch `,
             mkElt("a", {
@@ -1173,7 +1181,9 @@ export async function getFontIconRec(fontIconFaceName) {
 /** @type {Map<string, RecFontFaceRule>} */
 const collectedFontFaceRules = new Map();
 function collectFontFaceRules() {
-    // debugger;
+    if (collectedFontFaceRules.size > 0) {
+        return;
+    }
     for (const sheet of document.styleSheets) {
         /** @type {CSSRuleList} */
         let rules;
@@ -1226,8 +1236,12 @@ function collectFontFaceRules() {
     }
 }
 
+// console.log("mdc-icons 4");
 const uModBasic = new URL("../basic-ui/basic-ui.js", import.meta.url);
-const modBasic = await import(uModBasic.href);
+console.log("uModBasic", uModBasic.href);
+// Circular:
+// const modBasic = await import(uModBasic.href);
+// console.log("mdc-icons 5");
 
 /**
  * @param {string} fontFaceFamily
@@ -1235,8 +1249,9 @@ const modBasic = await import(uModBasic.href);
  */
 export async function getFontFaceUrlInfo(fontFaceFamily) {
     // debugger;
+    const modBasic = await import(uModBasic.href);
     if (0 == collectedFontFaceRules.size) {
-        throw Error("FontFace records has not been collected");
+        throw Error("FontFace records have not been collected");
     }
     const recFontFaceRule = collectedFontFaceRules.get(fontFaceFamily);
     // console.log({ recFontFaceRule });
@@ -1246,9 +1261,10 @@ export async function getFontFaceUrlInfo(fontFaceFamily) {
     // debugger;
     const family = recFontFaceRule.family;
     const srcUrls = recFontFaceRule.srcUrls;
+    let headResult;
     for (const url of srcUrls) {
         /** @type {FetchHead405Result} */
-        const headResult = await modBasic.canBeFetched(url);
+        headResult = await modBasic.canBeFetched(url);
         if (headResult.ok) {
             /** @type {FontFaceUrlRec} */
             const ret = { family, headResult }
@@ -1256,7 +1272,7 @@ export async function getFontFaceUrlInfo(fontFaceFamily) {
         }
         continue;
     }
-    return { family }
+    return { family, headResult }
 
     // return;
 
@@ -1343,5 +1359,10 @@ async function testFontFaceRules() {
     }
 
 }
-await testFontFaceRules();
+// console.log("mdc-icons right before end");
 // debugger;
+collectFontFaceRules();
+// await testFontFaceRules();
+// debugger;
+
+console.log("mdc-icons END");

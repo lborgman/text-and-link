@@ -132,3 +132,13 @@ In CSS, `@font-face` rules with identical descriptors (`font-family`, `font-weig
 If we would reuse Beer CSS's built-in family name `"Material Symbols Subset"`), your rule is tried first—but if your `.woff2` path is missing or fails to load, the browser silently falls back to Beer CSS's `@font-face` rule and downloads the font from `cdn.jsdelivr.net`. Using a distinct `font-family` name with `--font-icon` ensures your subset is the sole font source and makes any path errors immediately visible during development.
 
 ### JavaScript
+
+
+
+
+<!--
+A useful search in vscode for detecting circular esm loading.
+Searches for imports on top level.
+^(?:(?:const|let|var)\s+\w+\s*=\s*)?(?:await\s+)?import\s*\(
+-->
+This is the end

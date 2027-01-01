@@ -593,22 +593,38 @@ async function doTheTestsInternal(dv) {
             divTestIconsFontInfo.textContent = "";
             // if (fontIconName.endsWith("Subset")) {
             if (woff2urlRec.isSubset) {
-                // FIX-ME:
-                debugger;
+                let txtInfo = "no info";
+                switch (fontIconName) {
+                    case "Material Symbols Subset":
+                        divTestIconsFontInfo.appendChild(
+                            mkElt("div", { style: "color:green" }, "This should always work"))
+                        txtInfo = "This is the Subset from Beer CSS.";
+                        break;
+                    case "Material Symbols Basic-UI Subset":
+                        divTestIconsFontInfo.appendChild(
+                            mkElt("div", { style: "color:green" }, "This should always work"))
+                        txtInfo = "This is the Subset from Basic-UI.";
+                        break;
+                    case "Material Symbols App Subset":
+                        txtInfo = "The deveoloper can add an app .woff2 file";
+                        break;
+                    default:
+                        debugger;
+                }
                 divTestIconsFontInfo.appendChild(
                     mkElt("div",
                         { style: "font-style:italic;" },
-                        "This can only work if you have downloaded a local .woff2 file"))
+                        txtInfo
+                    ))
             } else {
                 divTestIconsFontInfo.appendChild(
-                    mkElt("div",
-                        { style: "color:green" },
-                        "This should always work"))
+                    mkElt("div", { style: "color:green" }, "This should always work"))
             }
             let numCodepoints = 0;
             if (woff2urlRec.error == undefined) {
                 // if (true) {
-                const url = woff2urlRec.url;
+                // const url = woff2urlRec.url;
+                const url = woff2urlRec.urlInfo.headResult.url;
                 if (!(typeof url == "string")) throw Error("not string");
                 const info = await modWoffCodepoints.getWoff2Info(url);
                 numCodepoints = info.codepoints.length;
@@ -667,7 +683,7 @@ async function doTheTestsInternal(dv) {
         const fontFaces =
             modMdcIcons.getKnownIconFamilies();
         fontFaces.forEach(
-            /** @param {string} ff */ (ff) => addRadIconStyle(ff));
+            /** @param {string} ff */(ff) => addRadIconStyle(ff));
 
 
         const divTestIconsInfo = mkElt("div");

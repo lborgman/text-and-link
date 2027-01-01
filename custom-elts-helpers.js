@@ -96,6 +96,5 @@ if (!supportsCustomizedBuiltIns()) {
     // Show fallback UI or abort initialization
     throw Error('Safari does not support customized built-in elements.');
 } else {
-    console.log('Browser does support customized built-in elements.');
-
+    // console.log('Browser does support customized built-in elements.');
 }

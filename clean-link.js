@@ -1,5 +1,6 @@
 // @ts-check
 
+// console.log("clean-link 0");
 // @ts-ignore
 // const mkElt = window["mkElt"];
 // const OLDerrorHandlerAsyncEvent = window["OLDerrorHandlerAsyncEvent"];
@@ -23,15 +24,21 @@ export { };
  */
 
 const modBeerHtml = await import("./bear-html.js");
+// console.log("clean-link 1");
 
 const modBasicUI =
     /** @type {BasicUIModule} */
     // clean-link.js is only in this project so we can use the path
     // instead of the import map!
-    (await import("./basic-ui/basic-ui.js"));
+    // "./basic-ui/basic-ui.js"
+    (
+        await import((new URL("./basic-ui/basic-ui.js", location.href)).href)
+    );
 // debugger;
+// console.log("clean-link 2");
 
 await modBasicUI.initCollectMdcIcons(["add_link"]);
+console.log("clean-link 3");
 // await modBasicUI.initCollectMdcIcons(["add_link"], "NOT dev");
 
 /**
@@ -926,6 +933,7 @@ function isAndroid() {
 }
 
 
+// console.log("clean-link btnSettings 0");
 // const btnSettings = mkIconButton("./info.svg", "Settings");
 const btnSettings = modBeerHtml.createButton({
     icon: modBasicUI.mkMdcIcon("settings"),
