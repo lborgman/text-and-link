@@ -1157,17 +1157,6 @@ export async function getFontIconRec(fontIconFaceName) {
 
 
 
-/**
- * Checks URLs referenced by matching CSS @font-face rules.
- *
- * @typedef {Object} FontFaceUrlRec
- * @property {string} family Font-family name declared by the rule.
- * @property {FetchHead405Result} headResult
- *
- * property {string} url Font URL, or a placeholder for an inline data URI.
- * property {boolean} ok Whether the request completed successfully.
- * property {number|string} status HTTP status, or an error message.
- */
 
 
 /**

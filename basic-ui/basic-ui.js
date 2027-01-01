@@ -1345,7 +1345,7 @@ export async function dialogFontIcon() {
         const eltLabel = mkElt("label", undefined, [eltRad, altName]);
         divAlts.appendChild(eltLabel);
     }
-    const OLDfontFaces = [
+    const _OLDfontFaces = [
         "Material Symbols Outlined",
         "Material Symbols Rounded",
         "Material Symbols Sharp",

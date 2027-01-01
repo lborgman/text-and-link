@@ -178,7 +178,7 @@
             checkIsColorThemeSeed(colorThemeSeed);
             const { color, dark, variant } = colorThemeSeed;
             const colorTheme = this.generateTheme(color, dark, variant);
-            this.applyTheme(colorTheme);
+            this.applyTheme(colorTheme, targetElement);
         },
 
         /**
@@ -201,7 +201,8 @@
         /**
          * @param {ColorThemeSeed} colorSeed 
          */
-        storeTheme: function (colorSeed) {
+        storeThemeSeed: function (colorSeed) {
+            checkIsColorThemeSeed(colorSeed);
             const strJson = JSON.stringify(colorSeed);
             localStorage.setItem(globalThis.keyColorTheme, strJson);
         },
@@ -713,6 +714,7 @@
 
     /** @param {any} obj */
     function checkIsColorThemeSeed(obj) {
+        // Any source of obj. Check carefully.
         // console.log("%ccheckIsColorThemeSeed", "font-size:20px;", obj);
         if (!obj) {
             console.error("checkIsColorThemeSeed", obj);
@@ -720,11 +722,40 @@
         }
         const objKeys = Object.keys(obj);
         if (3 != objKeys.length) {
-            const msg = "Not color theme seed";
+            const msg = "Color theme seed must have 3 keys";
             console.error(msg, obj);
             debugger;
             throw Error(msg)
         }
+        Object.entries(obj).forEach(entry => {
+            // console.log({ entry });
+            const [k, v] = entry;
+            const tofV = typeof v;
+            switch (k) {
+                case "color":
+                    if ("string" != tofV) {
+                        throw Error(`color must be string: ${tofV}`);
+                    }
+                    break;
+                case "dark":
+                    if ("boolean" != tofV) {
+                        throw Error(`dark must be boolean: ${tofV}`);
+                    }
+                    break;
+                case "variant":
+                    if ("string" != tofV) {
+                        throw Error(`variant must be string: ${tofV}`);
+                    }
+                    break;
+                default:
+                    {
+                        const msg = `Bad key in color theme seed: "${k}"`;
+                        console.error(msg, obj);
+                        throw Error(msg);
+                    }
+            }
+
+        });
     }
     /** @param {any} obj */
     function checkIsColorTheme(obj) {

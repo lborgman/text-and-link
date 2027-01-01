@@ -83,12 +83,19 @@
  */
 
 /**
+ * @typedef {Object} FontFaceUrlRec
+ * @property {string} family Font-family name declared by the rule.
+ * @property {FetchHead405Result} headResult
+ */
+
+/**
  * @typedef {Object} FontIconSuccess
  * @property {string} fontIcon
+ * @property {FontFaceUrlRec} urlInfo
  * @property {boolean} isSubset
- * @property {string} [url]
- * @property {boolean} [isFallback]
- * @property {object} [woffInfo]
+ * property {string} [url]
+ * property {boolean} [isFallback]
+ * property {object} [woffInfo]
  * @property {undefined} [error]
  */
 /**

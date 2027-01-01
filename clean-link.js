@@ -51,30 +51,34 @@ const BasicUI_ColorThemes = /** @type {any} */ (globalThis).BasicUI_ColorThemes;
 
 
 
-
-function saveTheme() {
-    const strJson = JSON.stringify(currentTheme);
-    localStorage.setItem(myGlobal.keyColorTheme, strJson);
+/** @param {ColorTheme} colorTheme */
+function storeThemeInCleanLink(colorTheme) {
+    // const strJson = JSON.stringify(currentTheme);
+    // localStorage.setItem(myGlobal.keyColorTheme, strJson);
+    debugger;
+    BasicUI_ColorThemes.storeThemeSeed(colorTheme);
 }
 
 
-/**
+/*
  * @typedef {Object} GlobalUtilities
- * @property {() => any} retrieveTheme
  * @property {string} keyColorTheme
+ * @property {() => any} retrieveTheme
+ * @property {() => any} storeTheme
  */
-/** @type {GlobalUtilities} */
-const myGlobal = /** @type {any} */ (globalThis);
+
+/* @type {GlobalUtilities} */
+// const myGlobal = /** @type {any} */ (globalThis);
 
 /**
- * @returns {ColorTheme}
+ * @returns {ColorThemeSeed}
  */
-function retrieveTheme() {
+function retrieveThemeInCleanLink() {
     // return /** @type {any} */ (globalThis).retrieveTheme();
     // debugger;
     return BasicUI_ColorThemes.retrieveThemeSeed();
 }
-function resetTheme() {
+function resetThemeInCleanLink() {
     // localStorage.removeItem(/** @type {any} */(globalThis).keyColorTheme);
     // currentTheme = retrieveTheme();
     BasicUI_ColorThemes.resetTheme();
@@ -82,15 +86,15 @@ function resetTheme() {
 /**
  * @param {ColorThemeSeed} colorThemeSeed
  */
-function applyTheme(colorThemeSeed) {
+function applyThemeInCleanLink(colorThemeSeed) {
     // console.warn("clean-link, applyTheme", colorThemeSeed);
     // debugger;
     BasicUI_ColorThemes.applyThemeSeed(colorThemeSeed);
 }
 
 
-/** @type {ColorTheme} */
-let currentTheme = retrieveTheme();
+/** @type {ColorThemeSeed} */
+let currentTheme = retrieveThemeInCleanLink();
 
 
 // console.log({ modBasicUI });
@@ -965,6 +969,9 @@ function isDisplayModePWA() {
 
 function dialogColorTheme() {
 
+    /** @type {ColorTheme} */
+    let dlgTheme;
+
     const wrapperInpColor = modBeerHtml.createTextField({
         label: "Color",
         border: true
@@ -993,16 +1000,15 @@ function dialogColorTheme() {
         if (chkVariant == null) {
             throw Error("chkVariant == null");
         }
-        const boolVariant = chkVariant.value;
-        /** @type {ColorTheme} */
-        const dlgTheme = {
+        const strVariant = chkVariant.value;
+        dlgTheme = {
             color: inpColor.value,
             dark: chkDark.checked,
             // variant: divVariants.querySelector(`input:checked`).value
             // variant: divVariants.querySelector(`input:checked`).value
-            variant: boolVariant
+            variant: strVariant
         }
-        applyTheme(dlgTheme);
+        applyThemeInCleanLink(dlgTheme);
     }
 
 
@@ -1104,12 +1110,12 @@ function dialogColorTheme() {
 
     btnSaveColorTheme.addEventListener("click", /** @param {Event} evt */(evt) => {
         evt.stopPropagation();
-        saveTheme();
+        storeThemeInCleanLink(dlgTheme);
         btnSaveColorTheme.disabled = true;
     });
     btnResetColorTheme.addEventListener("click", /** @param {Event} evt */ evt => {
         evt.stopPropagation();
-        resetTheme();
+        resetThemeInCleanLink();
         fillInTheme(currentTheme);
         applyDialogTheme(); // FIX-ME: ?
     });
