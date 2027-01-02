@@ -33,7 +33,7 @@ export const withSafeInit = (BaseClass = HTMLElement, initMethodName = 'onVisibl
                 const isReadyForInit = this.checkVisibility({
                     opacityProperty: true,
                     visibilityProperty: true,
-                    contentVisibilityProperty: true
+                    contentVisibilityAuto: true
                 });
 
                 if (!isReadyForInit) {
