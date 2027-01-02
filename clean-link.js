@@ -55,7 +55,7 @@ const BasicUI_ColorThemes = /** @type {any} */ (globalThis).BasicUI_ColorThemes;
 function storeThemeInCleanLink(colorTheme) {
     // const strJson = JSON.stringify(currentTheme);
     // localStorage.setItem(myGlobal.keyColorTheme, strJson);
-    debugger;
+    // debugger;
     BasicUI_ColorThemes.storeThemeSeed(colorTheme);
 }
 
@@ -87,7 +87,7 @@ function resetThemeInCleanLink() {
  * @param {ColorThemeSeed} colorThemeSeed
  */
 function applyThemeInCleanLink(colorThemeSeed) {
-    // console.warn("clean-link, applyTheme", colorThemeSeed);
+    // console.warn("%cclean-link, applyTheme", "color:red;", colorThemeSeed);
     // debugger;
     BasicUI_ColorThemes.applyThemeSeed(colorThemeSeed);
 }
@@ -1117,7 +1117,7 @@ function dialogColorTheme() {
         evt.stopPropagation();
         resetThemeInCleanLink();
         fillInTheme(currentTheme);
-        applyDialogTheme(); // FIX-ME: ?
+        // applyDialogTheme(); // FIX-ME: ?
     });
     /** @param {ColorTheme} theme */
     function fillInTheme(theme) {

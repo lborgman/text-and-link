@@ -163,7 +163,7 @@
                 // if ("--primary-container" == prop) {
                 if ("--primary" == prop) {
                     const newV = targetElement.style.getPropertyValue(prop);
-                    console.log("applyTheme", prop, `${oldV} => ${newV}`, colorTheme);
+                    console.warn("prop applyTheme", prop, `${oldV} => ${newV}`, colorTheme);
                 }
                 */
             });
@@ -207,7 +207,8 @@
             localStorage.setItem(globalThis.keyColorTheme, strJson);
         },
         resetTheme: function () {
-            localStorage.deleteItem(globalThis.keyColorTheme);
+            localStorage.removeItem(globalThis.keyColorTheme);
+            this.applyInitialTheme();
         },
         applyInitialTheme: function () {
             const { color, dark, variant } = this.retrieveThemeSeed();

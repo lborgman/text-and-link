@@ -1163,7 +1163,7 @@ let isDeveleoperComputer = false;
 export async function initCollectMdcIcons(mustHaveIcons, developerHost) {
     isDeveleoperComputer =
         developerHost ? (location.host == developerHost) : isLocalhost();
-    console.log({ isDeveleoperComputer, developerHost });
+    // console.log({ isDeveleoperComputer, developerHost });
     // FIX-ME: test of button popover:
     if (!isDeveleoperComputer) { return; }
 
@@ -1560,4 +1560,4 @@ export async function onPublicInternet(msTimeOut = 3000) {
     }
 }
 
-console.log("basic-ui END");
+// console.log("basic-ui END");

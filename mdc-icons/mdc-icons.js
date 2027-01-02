@@ -155,7 +155,7 @@ async function showBtnMdcIconsStatus() {
     const fontIconCssVar = getFontIconCSSvar();
     // const fontIconCssVar = "Material Symbols Subset";
     const recUsed = await getFontIconRec(fontIconCssVar);
-    console.warn(recUsed); // FIX-ME:
+    // console.warn(recUsed); // FIX-ME:
     // debugger;
 
     // const r = await getFontfaceUsedUrl(fontIconCssVar);
@@ -286,9 +286,11 @@ const setIconsInMyWoff2File = new Set();
 export async function initCollectIcons(mustHaveIcons = []) {
     // debugger;
     setKnownIconNames = await getMaterialSymbolNames();
-    console.log({ setKnownIconNames });
-    const hasBookmarkHeart = setKnownIconNames.has("bookmark_heart");
-    console.log("setKnownIconNames.size:", setKnownIconNames.size, { hasBookmarkHear: hasBookmarkHeart });
+
+    // console.log({ setKnownIconNames });
+    // const hasBookmarkHeart = setKnownIconNames.has("bookmark_heart");
+    // console.log("setKnownIconNames.size:", setKnownIconNames.size, { hasBookmarkHear: hasBookmarkHeart });
+
     // const knowsHome = await isKnownIconName("home");
     // console.log("knowsHome:", knowsHome);
 
@@ -1064,13 +1066,13 @@ function getSetNeededIcons() {
  * @return {Promise<FontIconRec>}
  */
 export async function getFontIconRec(fontIconFaceName) {
-    console.warn("getFontIconRec is obsolete");
+    // console.warn("getFontIconRec is obsolete");
     if (!fontIconFaceName.startsWith("Material Symbols ")) {
         throw Error(`fontIconName should start with "Material Symbols "`);
     }
     /** @type {FontFaceUrlRec} */
     const urlInfo = await getFontFaceUrlInfo(fontIconFaceName);
-    console.log(urlInfo);
+    // console.log(urlInfo);
     // const woff2FileUrl = urlInfo.url;
     const woff2FileUrl = urlInfo.headResult.url;
     // debugger;
@@ -1227,7 +1229,7 @@ function collectFontFaceRules() {
 
 // console.log("mdc-icons 4");
 const uModBasic = new URL("../basic-ui/basic-ui.js", import.meta.url);
-console.log("uModBasic", uModBasic.href);
+// console.log("uModBasic", uModBasic.href);
 // Circular:
 // const modBasic = await import(uModBasic.href);
 // console.log("mdc-icons 5");
@@ -1354,4 +1356,4 @@ collectFontFaceRules();
 // await testFontFaceRules();
 // debugger;
 
-console.log("mdc-icons END");
+// console.log("mdc-icons END");
